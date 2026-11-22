@@ -88,6 +88,28 @@ vendored ones under `node_modules/` are skipped, an ssh origin and an https mani
 and a checkout with no origin at all is reported and passed because there is nothing on disk to
 compare against.
 
+## The issue-form gate
+
+**`issue-form-gate.mjs`** (pure) and **`issue-form-gate-run.mjs`** (the GitHub edge) are not part of
+`check.sh`. They run in a repo's own `issue-gate.yml` workflow on every opened or edited issue.
+GitHub only enforces a form's required fields in the browser, so an issue opened by API, CLI or a
+`?body=` link skips them; the gate reads the body GitHub stored and checks it against the repo's own
+`.github/ISSUE_TEMPLATE/*.yml`.
+
+| Issue | What the gate does |
+| --- | --- |
+| written with a form, every required part filled | nothing; if the gate had closed it, it reopens it |
+| a required part empty or a required box unticked | one comment listing the parts, then closed as not planned |
+| not written with any form | one comment pointing at the form chooser, then closed as not planned |
+| opened by a maintainer or a bot, or edited by someone else | left alone |
+
+The gate edits its one comment instead of adding new ones. A maintainer always wins: it never
+reopens an issue a maintainer closed, and never closes again an issue a maintainer reopened. The runner needs `yq` (on every GitHub Ubuntu runner) and `issues: write`:
+
+```sh
+node "$B3D_TOOLING/issue-form-gate-run.mjs" .github/ISSUE_TEMPLATE
+```
+
 ## Running the tooling's own tests
 
 ```sh
