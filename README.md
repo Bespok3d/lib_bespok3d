@@ -5,6 +5,8 @@
 ![runtime](https://img.shields.io/badge/runtime-TypeScript%20and%20Python-informational)
 ![stock firmware](https://img.shields.io/badge/stock%20firmware-no%20flashing-brightgreen)
 
+[Website](https://bespok3d.app/) · [Docs](https://bespok3d.app/docs/) · [Release announcements](https://bespok3d.app/docs/releases/)
+
 The home for genuinely-common, cross-boundary code (TypeScript and Python) shared across Bespok3d
 repos. It is a curated collection, not a dumping ground: code that belongs to a single app stays in
 that app, and the build and packaging toolchain lives in its own repo, neither belongs here.
