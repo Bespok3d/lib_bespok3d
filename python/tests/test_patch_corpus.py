@@ -10,8 +10,7 @@ from bespok3d_patch.corpus import (
     load_patch_vectors,
 )
 
-# The app's patch-corpus.test.ts asserts the same floor, so a case added for one engine and not the
-# other shows up as a count mismatch between the two gates instead of passing quietly on one side.
+# The cases the app's TS engine was checked against when the engine was ported; never fewer.
 TS_CASES_COVERED = 12
 
 VECTORS = load_patch_vectors()
@@ -36,7 +35,7 @@ def test_case_states_what_applying_it_produces(case: dict[str, Any]) -> None:
 
 
 def test_case_names_are_unique_and_match_their_file() -> None:
-    names = sorted(str(case["name"]) for case in VECTORS)
+    names = [str(case["name"]) for case in VECTORS]
     assert len(set(names)) == len(names)
-    files = sorted(path.name for path in VECTOR_DIR.glob("*.json"))
-    assert [f"{name}.json" for name in names] == files
+    files = {path.name for path in VECTOR_DIR.glob("*.json")}
+    assert {f"{name}.json" for name in names} == files

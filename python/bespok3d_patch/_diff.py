@@ -4,8 +4,11 @@
 Bespok3d-desktop/src/main/dev-tools/patch-engine.ts."""
 import re
 
+from bespok3d_patch._js_text import trim_like_js
 from bespok3d_patch.types import Hunk, HunkLine
 
+# How much of a hunk's first added line its title shows.
+TITLE_LENGTH = 60
 _HUNK_HEADER = re.compile(r"^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@")
 
 
@@ -26,9 +29,9 @@ def _hunk_lines(diff_lines: list[str]) -> list[HunkLine]:
 
 def _hunk_title(lines: list[HunkLine], hunk_idx: int) -> str:
     first_add = next((line for line in lines if line.tag == "+"), None)
-    trimmed = first_add.text.strip() if first_add else ""
+    trimmed = trim_like_js(first_add.text) if first_add else ""
     if trimmed:
-        snippet = trimmed[:60]
+        snippet = trimmed[:TITLE_LENGTH]
         return f"{snippet}…" if len(snippet) < len(trimmed) else snippet
     return f"Hunk {hunk_idx + 1}"
 

@@ -30,3 +30,10 @@ def test_analyze_matches_expectation(case: dict[str, Any]) -> None:
     hunks = parse_unified_diff(case["diff"])
     analyses = analyze(hunks, case["source"])
     assert [asdict(analysis) for analysis in analyses] == case["expect"]["analyses"]
+
+
+def test_a_byte_order_mark_is_trimmed_as_the_ts_engine_trims_it() -> None:
+    hunks = parse_unified_diff("--- a/f\n+++ b/f\n@@ -1 +1 @@\n-﻿value = 1\n+value = 2\n")
+    [analysis] = analyze(hunks, "value = 1\n")
+    trimmed_match_confidence = 85
+    assert analysis.confidence_profile[0].confidence == trimmed_match_confidence

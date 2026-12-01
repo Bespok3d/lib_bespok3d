@@ -42,12 +42,15 @@ gnu_patch_program() {
     done
     return 1
 }
-if B3D_GNU_PATCH="$(gnu_patch_program)" && [ -d "$B3D_PLUGINS_DIR" ]; then
+plugin_patches_present() {
+    [ -n "$(find "$B3D_PLUGINS_DIR" -name '*.patch' -print -quit 2> /dev/null)" ]
+}
+if B3D_GNU_PATCH="$(gnu_patch_program)" && plugin_patches_present; then
     export B3D_GNU_PATCH
     run_check "patch parity (GNU patch)" pytest_in_dir "$REPO_ROOT/python" \
         tests/test_patch_parity.py
 else
-    skip_check "patch parity (GNU patch)" "needs GNU patch and $B3D_PLUGINS_DIR"
+    skip_check "patch parity (GNU patch)" "needs GNU patch and the plugin patches in $B3D_PLUGINS_DIR"
 fi
 
 workflow_pinning_check "$REPO_ROOT"

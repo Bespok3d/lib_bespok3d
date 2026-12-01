@@ -5,6 +5,7 @@
 The strict applier only takes what it can reproduce byte for byte: one unified diff that edits an
 existing file in place. Any other kind GNU would recognise (ed, normal, context, git binary, file
 creation or removal, mode changes, indented or nested diffs) is refused instead of guessed at."""
+import re
 from dataclasses import dataclass
 
 from bespok3d_patch._strict_lines import (
@@ -29,6 +30,8 @@ STARS_LINE = "********"
 CONTEXT_HEADER = "***"
 OLD_FILE_HEADER = "---"
 NESTING_PAIR = "- "
+# A line may carry thousands of pairs, so they are skipped in one match, not one call each.
+_NESTING_PAIRS = re.compile(f"(?:{NESTING_PAIR})*")
 NORMAL_DIFF_MARKS = ("< ", "> ")
 ED_SCRIPT_END = ".\n"
 EMPTY_FILE_SHA = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
@@ -158,9 +161,8 @@ def _refuse_nested_header(body: str) -> None:
 
 
 def _skip_nesting_pairs(body: str, position: int) -> int:
-    if not body.startswith(NESTING_PAIR, position):
-        return position
-    return _skip_nesting_pairs(body, position + len(NESTING_PAIR))
+    pairs = _NESTING_PAIRS.match(body, position)
+    return pairs.end() if pairs else position
 
 
 def _refuse_unsafe_hunk_start(body: str, indent: int) -> None:

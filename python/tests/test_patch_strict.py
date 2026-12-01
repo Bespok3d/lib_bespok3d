@@ -32,3 +32,11 @@ def test_failed_hunk_numbers_name_the_hunk_that_did_not_apply() -> None:
         "@@ -6,3 +6,3 @@\n line 6\n-missing\n+MISSING\n line 8\n"
     )
     assert apply_strict(source, diff).failed_hunks == (2,)
+
+
+def test_a_diff_nested_thousands_of_pairs_deep_is_refused_not_crashed() -> None:
+    nesting_depth = 5000
+    diff = "- " * nesting_depth + "--- a/f\n+++ b/f\n@@ -1 +1 @@\n-old\n+new\n"
+    outcome = apply_strict("old\n", diff)
+    assert outcome.text == "old\n"
+    assert outcome.malformed is not None

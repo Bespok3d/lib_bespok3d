@@ -5,9 +5,10 @@ the same bytes. The daemon stopped running the `patch` program, so this is what 
 patched file on the printer is the file it always was.
 
 Each patch goes on every stock Snapmaker source of the file it targets, comes back off when it went
-on, and the patches of one directory are also chained in name order, because some only fit on the
-output of the one before. It needs GNU patch and the `plugins/` checkout beside this repo; without
-them it skips, and the gate prints that line as skipped rather than passed."""
+on, and the patches of one directory that target the same file are also chained in name order,
+because some only fit on the output of the one before. It needs GNU patch and the `plugins/`
+checkout beside this repo; without them it skips, and the gate prints that line as skipped rather
+than passed."""
 import os
 import shutil
 import subprocess
@@ -45,7 +46,6 @@ def _is_gnu_patch(program: str) -> bool:
 
 GNU_PATCH = _gnu_patch_program()
 PLUGIN_PATCHES = sorted(PLUGINS_DIR.glob("**/*.patch")) if PLUGINS_DIR.is_dir() else []
-PATCH_DIRECTORIES = sorted({plugin_patch.parent for plugin_patch in PLUGIN_PATCHES})
 
 pytestmark = pytest.mark.skipif(
     GNU_PATCH is None or not PLUGIN_PATCHES,
@@ -97,6 +97,23 @@ def _patch_id(plugin_patch: Path) -> str:
     return str(plugin_patch.relative_to(PLUGINS_DIR))
 
 
+def _patch_chain_key(plugin_patch: Path) -> tuple[Path, str]:
+    return plugin_patch.parent, _target_name(_read_text(plugin_patch))
+
+
+def _patch_chains() -> list[list[Path]]:
+    """The patches of one directory that edit the same file, in name order."""
+    keys = sorted({_patch_chain_key(plugin_patch) for plugin_patch in PLUGIN_PATCHES})
+    return [
+        [plugin_patch for plugin_patch in PLUGIN_PATCHES if _patch_chain_key(plugin_patch) == key]
+        for key in keys
+    ]
+
+
+def _chain_id(patch_chain: list[Path]) -> str:
+    return f"{_patch_id(patch_chain[0].parent)}:{_target_name(_read_text(patch_chain[0]))}"
+
+
 def test_the_plugin_patches_are_found() -> None:
     assert all(_stock_sources(_target_name(_read_text(path))) for path in PLUGIN_PATCHES)
 
@@ -110,9 +127,9 @@ def test_patch_goes_on_and_comes_off_as_gnu_patch_does(plugin_patch: Path) -> No
             _both_appliers(patched_text, diff_text, reverse=True)
 
 
-@pytest.mark.parametrize("patch_directory", PATCH_DIRECTORIES, ids=_patch_id)
-def test_patches_chained_in_name_order_match_gnu_patch(patch_directory: Path) -> None:
-    diff_texts = [_read_text(path) for path in sorted(patch_directory.glob("*.patch"))]
+@pytest.mark.parametrize("patch_chain", _patch_chains(), ids=_chain_id)
+def test_patches_chained_in_name_order_match_gnu_patch(patch_chain: list[Path]) -> None:
+    diff_texts = [_read_text(path) for path in patch_chain]
     for _firmware, stock_text in _stock_sources(_target_name(diff_texts[0])):
         _chained(stock_text, diff_texts)
 

@@ -31,9 +31,23 @@ lib_bespok3d/
     conftest.py           pytest setup for the Python tests
     bespok3d_contract/__init__.py
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
-      engine.py           matcher and applier with confidence scores
+      engine.py           matcher and applier with confidence scores (port of the app's TS engine)
+      _diff.py            unified diff text into hunks
+      _scoring.py         how well a hunk matches the source at each line
+      _splice.py          puts the matched hunks on the source
+      _js_text.py         JS string trim, so the port scores lines as the TS engine does
       strict.py           apply_strict: byte for byte what `patch -f -F0` (GNU 2.8) writes
+      _strict_preamble.py where the hunks start, and which diffs are refused
+      _strict_hunks.py    the hunks, read as GNU reads them
+      _strict_lines.py    GNU's line and blank rules
+      _strict_place.py    where each hunk goes and what it writes
+      corpus.py           loads the shared patch cases
+      types.py            the engine's data shapes
     tests/                pytest for the Python packages
+      test_patch_engine.py  the shared cases through the ported engine
+      test_patch_corpus.py  the shared case files are whole
+      test_patch_strict.py  the GNU-written cases through apply_strict
+      test_patch_package.py the package's public surface
       test_patch_parity.py  every plugin patch: apply_strict and GNU patch leave the same bytes
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
