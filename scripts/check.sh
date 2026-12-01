@@ -25,6 +25,30 @@ run_check "detector tests"     node --test "$B3D_TOOLING"/*.test.mjs
 run_check "tsc (contract)"     ts/node_modules/.bin/tsc -p ts/tsconfig.json
 run_check "vitest (contract)"  ts/node_modules/.bin/vitest run --root ts
 run_check "ruff (contract)"    ruff_in_dir "$REPO_ROOT" python
+run_check "pytest (python)"    pytest_in_dir "$REPO_ROOT/python" tests \
+    --ignore=tests/test_patch_parity.py
+
+# The parity proof runs every plugin patch through GNU patch, so it needs GNU patch and the plugins
+# checkout beside this repo. A machine without them prints the line as skipped, never as passed.
+B3D_PLUGINS_DIR="${B3D_PLUGINS_DIR:-$REPO_ROOT/../plugins}"
+export B3D_PLUGINS_DIR
+gnu_patch_program() {
+    local program
+    for program in ${B3D_GNU_PATCH:-gpatch patch}; do
+        if "$program" --version 2> /dev/null | head -n 1 | grep -q "^GNU patch"; then
+            echo "$program"
+            return 0
+        fi
+    done
+    return 1
+}
+if B3D_GNU_PATCH="$(gnu_patch_program)" && [ -d "$B3D_PLUGINS_DIR" ]; then
+    export B3D_GNU_PATCH
+    run_check "patch parity (GNU patch)" pytest_in_dir "$REPO_ROOT/python" \
+        tests/test_patch_parity.py
+else
+    skip_check "patch parity (GNU patch)" "needs GNU patch and $B3D_PLUGINS_DIR"
+fi
 
 workflow_pinning_check "$REPO_ROOT"
 em_dash_check "$REPO_ROOT/tooling" "$REPO_ROOT/scripts" "$REPO_ROOT/ts/contract" \

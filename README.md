@@ -26,9 +26,17 @@ lib_bespok3d/
       boundary.ts         shapes crossing the app main<->renderer boundary
       version.ts          the one version comparator (runtime, not a type)
       contract.test.ts    compile-time shape pins + a runnable vitest
-  python/                 Python package: bespok3d_contract (skeleton)
+  python/                 Python packages: bespok3d_contract (skeleton) and bespok3d_patch
     pyproject.toml
+    conftest.py           pytest setup for the Python tests
     bespok3d_contract/__init__.py
+    bespok3d_patch/       the patch engine the daemon applies plugin patches with
+      engine.py           matcher and applier with confidence scores
+      strict.py           apply_strict: byte for byte what `patch -f -F0` (GNU 2.8) writes
+    tests/                pytest for the Python packages
+      test_patch_parity.py  every plugin patch: apply_strict and GNU patch leave the same bytes
+  vectors/patch/          shared patch cases, read by the Python tests
+  vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
 ## How the app consumes it

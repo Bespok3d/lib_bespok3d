@@ -1,0 +1,11 @@
+{
+  "name": "reverse-undoes-the-patch",
+  "source": "alpha\nbeta\nadded\ngamma\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,3 +1,4 @@\n alpha\n beta\n+added\n gamma\n",
+  "reverse": true,
+  "expect": {
+    "text": "alpha\nbeta\ngamma\n",
+    "applied": true,
+    "malformed": false
+  }
+}

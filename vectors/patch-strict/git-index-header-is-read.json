@@ -1,0 +1,11 @@
+{
+  "name": "git-index-header-is-read",
+  "source": "alpha\nbeta\ngamma\n",
+  "diff": "diff --git a/f b/f\nindex 1234567..89abcde 100644\n--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n alpha\n-beta\n+BETA\n gamma\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nBETA\ngamma\n",
+    "applied": true,
+    "malformed": false
+  }
+}

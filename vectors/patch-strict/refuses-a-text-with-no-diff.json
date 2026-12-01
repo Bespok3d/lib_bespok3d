@@ -1,0 +1,11 @@
+{
+  "name": "refuses-a-text-with-no-diff",
+  "source": "alpha\n",
+  "diff": "just words\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\n",
+    "applied": false,
+    "malformed": true
+  }
+}

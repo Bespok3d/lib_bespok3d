@@ -1,0 +1,11 @@
+{
+  "name": "context-mismatch-fails",
+  "source": "alpha\nbeta\ngamma\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n alpha\n-BETA\n+beta\n gamma\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nbeta\ngamma\n",
+    "applied": false,
+    "malformed": false
+  }
+}

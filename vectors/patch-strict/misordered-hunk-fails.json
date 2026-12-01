@@ -1,0 +1,11 @@
+{
+  "name": "misordered-hunk-fails",
+  "source": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -7,3 +7,3 @@\n line 7\n-line 8\n+LINE 8\n line 9\n@@ -2,3 +2,3 @@\n line 2\n-line 3\n+LINE 3\n line 4\n",
+  "reverse": false,
+  "expect": {
+    "text": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nLINE 8\nline 9\nline 10\n",
+    "applied": false,
+    "malformed": false
+  }
+}

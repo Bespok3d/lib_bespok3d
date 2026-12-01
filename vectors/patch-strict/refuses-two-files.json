@@ -1,0 +1,11 @@
+{
+  "name": "refuses-two-files",
+  "source": "alpha\nbeta\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,2 +1,2 @@\n alpha\n-beta\n+BETA\n--- a/g\n+++ b/g\n@@ -1 +1 @@\n-x\n+y\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nbeta\n",
+    "applied": false,
+    "malformed": true
+  }
+}

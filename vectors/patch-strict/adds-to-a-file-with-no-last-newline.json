@@ -1,0 +1,11 @@
+{
+  "name": "adds-to-a-file-with-no-last-newline",
+  "source": "alpha\nbeta",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,2 +1,3 @@\n alpha\n-beta\n\\ No newline at end of file\n+beta\n+gamma\n\\ No newline at end of file\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nbeta\ngamma",
+    "applied": true,
+    "malformed": false
+  }
+}

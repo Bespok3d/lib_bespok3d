@@ -1,0 +1,11 @@
+{
+  "name": "hunk-found-further-down",
+  "source": "extra 1\nextra 2\nextra 3\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -4,4 +4,5 @@\n line 4\n line 5\n+inserted\n line 6\n line 7\n",
+  "reverse": false,
+  "expect": {
+    "text": "extra 1\nextra 2\nextra 3\nline 1\nline 2\nline 3\nline 4\nline 5\ninserted\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+    "applied": true,
+    "malformed": false
+  }
+}

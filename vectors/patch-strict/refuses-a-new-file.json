@@ -1,0 +1,11 @@
+{
+  "name": "refuses-a-new-file",
+  "source": "",
+  "diff": "--- /dev/null\n+++ b/f\n@@ -0,0 +1 @@\n+alpha\n",
+  "reverse": false,
+  "expect": {
+    "text": "",
+    "applied": false,
+    "malformed": true
+  }
+}

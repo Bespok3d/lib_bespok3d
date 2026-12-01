@@ -1,0 +1,11 @@
+{
+  "name": "refuses-a-context-diff",
+  "source": "alpha\n",
+  "diff": "*** a/f\n--- b/f\n***************\n*** 1 ****\n! alpha\n--- 1 ----\n! ALPHA\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\n",
+    "applied": false,
+    "malformed": true
+  }
+}

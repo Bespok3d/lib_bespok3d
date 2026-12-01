@@ -1,0 +1,11 @@
+{
+  "name": "refuses-four-chopped-lines",
+  "source": "alpha\nbeta\n\n\n\n\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,6 +1,6 @@\n alpha\n-beta\n+BETA\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nbeta\n\n\n\n\n",
+    "applied": false,
+    "malformed": true
+  }
+}

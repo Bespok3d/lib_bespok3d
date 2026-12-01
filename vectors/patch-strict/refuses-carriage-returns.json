@@ -1,0 +1,11 @@
+{
+  "name": "refuses-carriage-returns",
+  "source": "alpha\nbeta\n",
+  "diff": "--- a/f\r\n+++ b/f\r\n@@ -1,2 +1,2 @@\r\n alpha\r\n-beta\r\n+BETA\r\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nbeta\n",
+    "applied": false,
+    "malformed": true
+  }
+}

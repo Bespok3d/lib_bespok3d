@@ -1,0 +1,11 @@
+{
+  "name": "top-hunk-at-the-top",
+  "source": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,2 +1,3 @@\n+header\n line 1\n line 2\n",
+  "reverse": false,
+  "expect": {
+    "text": "header\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+    "applied": true,
+    "malformed": false
+  }
+}

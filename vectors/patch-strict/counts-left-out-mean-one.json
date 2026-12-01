@@ -1,0 +1,11 @@
+{
+  "name": "counts-left-out-mean-one",
+  "source": "alpha\nbeta\ngamma\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -2 +2 @@\n-beta\n+BETA\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nBETA\ngamma\n",
+    "applied": true,
+    "malformed": false
+  }
+}

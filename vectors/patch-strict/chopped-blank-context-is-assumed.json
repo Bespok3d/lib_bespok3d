@@ -1,0 +1,11 @@
+{
+  "name": "chopped-blank-context-is-assumed",
+  "source": "alpha\nbeta\n\n\n\n",
+  "diff": "--- a/f\n+++ b/f\n@@ -1,5 +1,5 @@\n alpha\n-beta\n+BETA\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\nBETA\n\n\n\n",
+    "applied": true,
+    "malformed": false
+  }
+}

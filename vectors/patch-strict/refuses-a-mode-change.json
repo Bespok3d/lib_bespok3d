@@ -1,0 +1,11 @@
+{
+  "name": "refuses-a-mode-change",
+  "source": "alpha\n",
+  "diff": "diff --git a/f b/f\nold mode 100644\nnew mode 100755\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-alpha\n+ALPHA\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\n",
+    "applied": false,
+    "malformed": true
+  }
+}

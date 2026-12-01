@@ -1,0 +1,11 @@
+{
+  "name": "refuses-an-ed-script",
+  "source": "alpha\n",
+  "diff": "1c\nALPHA\n.\n",
+  "reverse": false,
+  "expect": {
+    "text": "alpha\n",
+    "applied": false,
+    "malformed": true
+  }
+}
