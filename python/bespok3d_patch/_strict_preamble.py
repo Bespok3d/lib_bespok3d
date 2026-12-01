@@ -65,7 +65,8 @@ def find_unified_start(diff_text: str, start: int) -> int | None:
     while True:
         line, after = read_line(diff_text, position)
         if line is None:
-            return _end_of_input(state)
+            _end_of_input(state)
+            return None
         state, is_hunk_start = _scan_line(state, line)
         if is_hunk_start:
             return position
