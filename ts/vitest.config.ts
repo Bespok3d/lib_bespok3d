@@ -5,6 +5,6 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['contract/**/*.test.ts'],
+    include: ['contract/**/*.test.ts', 'adapter-sdk/**/*.test.ts'],
   },
 })

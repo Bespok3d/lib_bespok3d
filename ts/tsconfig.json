@@ -11,5 +11,5 @@
     "verbatimModuleSyntax": true,
     "types": []
   },
-  "include": ["contract/**/*"]
+  "include": ["contract/**/*", "adapter-sdk/**/*"]
 }

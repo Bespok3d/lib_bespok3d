@@ -15,7 +15,7 @@ that app, and the build and packaging toolchain lives in its own repo, neither b
 
 ```text
 lib_bespok3d/
-  ts/                     TypeScript package: @bespok3d/contract (types, plus the one shared comparator)
+  ts/                     TypeScript package: @bespok3d/contract (types, the one shared comparator, the adapter SDK)
     package.json          name "@bespok3d/contract", private, type:module
     tsconfig.json         standalone typecheck (noEmit)
     vitest.config.ts      standalone test
@@ -26,6 +26,14 @@ lib_bespok3d/
       boundary.ts         shapes crossing the app main<->renderer boundary
       version.ts          the one version comparator (runtime, not a type)
       contract.test.ts    compile-time shape pins + a runnable vitest
+    adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
+      index.ts            barrel: the public adapter SDK surface
+      api.ts              the SDK calls a client can make, and the client shape
+      version.ts          the SDK version this build speaks; a newer client is refused
+      messages.ts         the messages over the one sandbox port, and their guards (runtime)
+      context.ts          the step context fields allowed into the sandbox (runtime)
+      runner.ts           serveAdapter: the client side of the port (runtime)
+      *.test.ts           vitest for each
   python/                 Python packages: bespok3d_contract (skeleton) and bespok3d_patch
     pyproject.toml
     conftest.py           pytest setup for the Python tests
@@ -59,9 +67,13 @@ The Electron app reaches this sibling repo by the `@bespok3d/contract` alias (mi
 / `@plugins`), wired in both tsconfigs (`tsconfig.node` + `tsconfig.web`) and both Vite configs
 (`electron.vite.config.ts` main + renderer, plus `vitest.config.ts`). The wire and boundary exports are
 pure types, so consumers `import type` and those imports are erased from every bundle. `contract/version.ts`
-is the one exception and the only runtime code in the package: the single version comparator the app's
-main process, its renderer and the plugin install path all read, because a version string that means one
-thing on one path and something else on the next is how a compatibility floor stops holding.
+is the one exception in `contract/`: the single version comparator the app's main process, its renderer
+and the plugin install path all read, because a version string that means one thing on one path and
+something else on the next is how a compatibility floor stops holding.
+
+`adapter-sdk/` is runtime code, reached by the `@bespok3d/adapter-sdk` alias. The app's main process uses
+its message guards and version check to host an adapter sandbox, and an adapter client bundle uses its
+runner inside that sandbox. One source for both sides is what keeps the port's messages from drifting.
 
 The app's own `tsc -b` typechecks these files (they are in both composite projects' `include`), and the
 app's `daemon-client/contract.test.ts` exercises the wire types against the daemon golden fixture, so
