@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import { ADAPTER_SDK_VERSION, isAdapterSdkSupported } from './version'
+import { ADAPTER_SDK_VERSION, isAdapterSdkSupported } from './version.js'
 
 describe('isAdapterSdkSupported', () => {
   it('accepts every version up to the current one', () => {

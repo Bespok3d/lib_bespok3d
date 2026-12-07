@@ -10,6 +10,8 @@ on:
   push:
     branches: [dev, main]
   workflow_dispatch:
+  # release.yml runs this same gate before it publishes anything.
+  workflow_call:
 
 jobs:
   gate:

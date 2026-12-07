@@ -10,7 +10,7 @@ import type {
   PluginConfigResult,
   RecoverResult,
   RestoreFilesResult,
-} from './index'
+} from './index.js'
 
 // @bespok3d/contract is a pure-type package: there is no runtime surface to unit-test. These cases
 // pin the exported shapes at compile time (a removed or renamed field fails tsc on the `satisfies`)

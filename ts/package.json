@@ -1,14 +1,34 @@
 {
   "name": "@bespok3d/contract",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.1",
   "description": "Shared Bespok3d SDK contract (app<->daemon wire + main<->renderer boundary types) and the adapter SDK (sandbox messages, client runner).",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bespok3d/lib_bespok3d.git",
+    "directory": "ts"
+  },
+  "homepage": "https://bespok3d.app/",
   "type": "module",
   "exports": {
-    ".": "./contract/index.ts",
-    "./adapter-sdk": "./adapter-sdk/index.ts"
+    ".": {
+      "types": "./dist/contract/index.d.ts",
+      "default": "./dist/contract/index.js"
+    },
+    "./adapter-sdk": {
+      "types": "./dist/adapter-sdk/index.d.ts",
+      "default": "./dist/adapter-sdk/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

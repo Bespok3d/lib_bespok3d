@@ -4,7 +4,7 @@
 // package fingerprints are known, the offer is decided by them alone and never by the version, so a
 // rebuild under any version number is offered. A missing fingerprint on either side leaves only the
 // version test. Machinery the app ships (the daemon, a jinni) adds one guard: never an older version.
-import { compareReleases, compareSemanticVersions } from './version'
+import { compareReleases, compareSemanticVersions } from './version.js'
 
 // A version and the fingerprint (sha256 hex) of the package that carried it, when known.
 export interface PackageBuild {

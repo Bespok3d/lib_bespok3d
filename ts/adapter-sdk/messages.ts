@@ -3,7 +3,7 @@
 // The messages that cross the one port between an adapter sandbox and the app. Everything arriving
 // from the sandbox is untrusted client output, so the app parses it with these guards and drops
 // anything malformed.
-import type { AdapterStepContext, AdapterStepInfo } from './api'
+import type { AdapterStepContext, AdapterStepInfo } from './api.js'
 
 // The window message the sandbox preload uses to hand the port to the page.
 export const PORT_HANDOFF_MESSAGE = 'adapter-sandbox:port'

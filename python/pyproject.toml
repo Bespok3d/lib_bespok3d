@@ -2,13 +2,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 [project]
 name = "bespok3d-contract"
-version = "0.0.0"
+version = "0.1.1"
 description = "Shared Bespok3d SDK contract (Python side). Skeleton: the daemon's FastAPI Pydantic schemas remain the wire source, guarded against the TS @bespok3d/contract by the golden-fixture round-trip test (ADR-0038). This package is the home the wire contract migrates into when the SDK codegen lands."
 requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
 dependencies = []
 
+[project.urls]
+Homepage = "https://bespok3d.app/"
+Source = "https://github.com/Bespok3d/lib_bespok3d"
+
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

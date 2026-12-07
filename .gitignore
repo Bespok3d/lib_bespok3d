@@ -2,6 +2,7 @@
 node_modules/
 ts/*.tsbuildinfo
 ts/.cache/
+ts/dist/
 
 # Python package
 python/**/__pycache__/

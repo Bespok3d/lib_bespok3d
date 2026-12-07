@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, it, expect } from 'vitest'
 import fc from 'fast-check'
-import { isDaemonVersionAtLeast } from './version'
+import { isDaemonVersionAtLeast } from './version.js'
 
 const partsArb = fc.array(fc.integer({ min: 0, max: 999 }), { minLength: 1, maxLength: 4 })
 

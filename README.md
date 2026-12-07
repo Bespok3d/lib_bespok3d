@@ -16,8 +16,9 @@ that app, and the build and packaging toolchain lives in its own repo, neither b
 ```text
 lib_bespok3d/
   ts/                     TypeScript package: @bespok3d/contract (types, the one shared comparator, the adapter SDK)
-    package.json          name "@bespok3d/contract", private, type:module
+    package.json          name "@bespok3d/contract", published to npm, type:module
     tsconfig.json         standalone typecheck (noEmit)
+    tsconfig.build.json   the publish build: JS and .d.ts into dist/ (run by prepack)
     vitest.config.ts      standalone test
     contract/
       index.ts            barrel: the public @bespok3d/contract surface
@@ -60,6 +61,19 @@ lib_bespok3d/
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
+
+## Packages and releases
+
+| Package | Registry | Built from |
+| --- | --- | --- |
+| `@bespok3d/contract` | npm | `ts/`, compiled to JS and `.d.ts` by `npm run build` (prepack runs it) |
+| `@bespok3d/tooling` | npm | `tooling/`, shipped as is; `npx b3d-tooling-path` prints where it is installed |
+| `bespok3d-contract` | PyPI | `python/`, sdist and wheel by `python -m build` |
+
+The three share one version. Pushing a tag `v<version>` runs `.github/workflows/release.yml`, which
+checks that every manifest carries that version and then publishes all three through trusted
+publishing (OIDC), so no registry token is stored in the repo. Relative imports in `ts/` end in `.js`
+so the compiled package also loads in plain Node; TypeScript and Vite resolve them to the `.ts` file.
 
 ## How the app consumes it
 

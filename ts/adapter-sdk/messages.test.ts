@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import { parseHostMessage, parseSandboxMessage } from './messages'
+import { parseHostMessage, parseSandboxMessage } from './messages.js'
 
 const STEP = { id: 'write-layer', label: 'Write layer', detail: 'Unlock the overlay' }
 

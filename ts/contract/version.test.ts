@@ -9,7 +9,7 @@ import {
   isDaemonVersionAtLeast,
   isNewerVersion,
   sameVersion,
-} from './version'
+} from './version.js'
 
 describe('parseSemanticVersion', () => {
   it('splits release triple and prerelease', () => {

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import type { AdapterClient } from './api'
-import { PORT_HANDOFF_MESSAGE, type SandboxMessage } from './messages'
-import { serveAdapter, type PortHandoffEvent, type SandboxPage, type SandboxPort } from './runner'
+import type { AdapterClient } from './api.js'
+import { PORT_HANDOFF_MESSAGE, type SandboxMessage } from './messages.js'
+import { serveAdapter, type PortHandoffEvent, type SandboxPage, type SandboxPort } from './runner.js'
 
 interface FakeHost {
   page: SandboxPage

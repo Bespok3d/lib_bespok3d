@@ -21,13 +21,13 @@ export type {
   InstallLog,
   PluginRecoveryResult,
   RecoverResult,
-} from './wire'
+} from './wire.js'
 
-export type { KeyPurpose, KeyAssignment, GenerateKeyOptions, KeyRecord } from './keys'
+export type { KeyPurpose, KeyAssignment, GenerateKeyOptions, KeyRecord } from './keys.js'
 
-export type { B3dRoute, DriftReport, PrinterProblem, DaemonMetadata, ConfigTruthRecords } from './boundary'
+export type { B3dRoute, DriftReport, PrinterProblem, DaemonMetadata, ConfigTruthRecords } from './boundary.js'
 
-export type { ParsedVersion } from './version'
+export type { ParsedVersion } from './version.js'
 
 export {
   parseSemanticVersion,
@@ -37,11 +37,11 @@ export {
   isDaemonVersionAtLeast,
   isNewerVersion,
   sameVersion,
-} from './version'
+} from './version.js'
 
-export type { PackageBuild, VersionOrdering } from './offer'
+export type { PackageBuild, VersionOrdering } from './offer.js'
 
-export { isUpdateOffered, isUpgradeOffered } from './offer'
+export { isUpdateOffered, isUpgradeOffered } from './offer.js'
 
 export {
   reportedVersionOrNull,
@@ -49,4 +49,4 @@ export {
   declaredJinniFloor,
   daemonMeetsFloor,
   jinniMeetsFloor,
-} from './compat'
+} from './compat.js'

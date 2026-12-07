@@ -13,7 +13,7 @@
 // This lives in the shared contract because the store card and the install path must reach the same
 // verdict. A card that offers a package the install path then refuses is worse than either answer on
 // its own.
-import { isDaemonVersionAtLeast } from './version'
+import { isDaemonVersionAtLeast } from './version.js'
 
 // A version string a peer actually reported, or null when the peer did not report one. 'unknown' is
 // what the daemon serves for a jinni that does not report a version, and '0.0.0' is what the app used

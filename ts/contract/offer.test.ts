@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, it, expect } from 'vitest'
-import { isUpdateOffered, isUpgradeOffered } from './offer'
+import { isUpdateOffered, isUpgradeOffered } from './offer.js'
 
 const installedPrint = 'a'.repeat(64)
 const rebuiltPrint = 'b'.repeat(64)

@@ -7,7 +7,7 @@ import {
   declaredJinniFloor,
   daemonMeetsFloor,
   jinniMeetsFloor,
-} from './compat'
+} from './compat.js'
 
 describe('reportedVersionOrNull', () => {
   it('keeps a version the peer actually reported', () => {

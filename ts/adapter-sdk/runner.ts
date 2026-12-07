@@ -3,7 +3,7 @@
 // The client side of the sandbox port. An adapter client bundle calls serveAdapter(client) once;
 // it waits for the port the preload hands over, introduces the client, then runs the steps the app
 // asks for and turns every SDK call into a message.
-import type { AdapterClient, AdapterClientStep, AdapterLogLevel, AdapterSdk, AdapterStepInfo } from './api'
+import type { AdapterClient, AdapterClientStep, AdapterLogLevel, AdapterSdk, AdapterStepInfo } from './api.js'
 import {
   PORT_HANDOFF_MESSAGE,
   parseHostMessage,
@@ -11,7 +11,7 @@ import {
   type RunStepMessage,
   type SandboxMessage,
   type SdkMethod,
-} from './messages'
+} from './messages.js'
 
 // Structural stand-ins for the DOM types, so this contract builds without the DOM library.
 export interface SandboxPort {

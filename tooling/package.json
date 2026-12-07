@@ -1,0 +1,30 @@
+{
+  "name": "@bespok3d/tooling",
+  "version": "0.1.1",
+  "description": "Shared Bespok3d gate tooling: gate-lib.sh, the workspace-wide detectors and the shared Python lint and test config.",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bespok3d/lib_bespok3d.git",
+    "directory": "tooling"
+  },
+  "homepage": "https://bespok3d.app/",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "bin": {
+    "b3d-tooling-path": "tooling-path.mjs"
+  },
+  "files": [
+    "*.mjs",
+    "!*.test.mjs",
+    "gate-lib.sh",
+    "ruff.toml",
+    "mypy.ini",
+    "pytest.ini",
+    "python-tools.txt"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

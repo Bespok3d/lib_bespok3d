@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: release
+
+# A version tag publishes the three packages of this repo: @bespok3d/contract and @bespok3d/tooling to
+# npm, bespok3d-contract to PyPI. Both registries take the run's OIDC identity (trusted publishing),
+# so no token is stored in this repo. The three share one version, and the tag must name it: a tag
+# that disagrees with any manifest stops the run before anything is published.
+#
+# The file is named release.yml so the workflow-pinning guard refuses any pull_request trigger on it.
+# The registries' trusted-publisher entries name this exact filename.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    uses: ./.github/workflows/pr-gate.yml
+
+  version-matches-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every manifest carries the tag's version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          tag_version="${RELEASE_TAG#v}"
+          contract_version="$(node -p "require('./ts/package.json').version")"
+          tooling_version="$(node -p "require('./tooling/package.json').version")"
+          python_version="$(python3 -c "import tomllib; print(tomllib.load(open('python/pyproject.toml', 'rb'))['project']['version'])")"
+          echo "tag $tag_version, contract $contract_version, tooling $tooling_version, python $python_version"
+          [ "$contract_version" = "$tag_version" ] && [ "$tooling_version" = "$tag_version" ] \
+            && [ "$python_version" = "$tag_version" ]
+
+  npm:
+    needs: [gate, version-matches-tag]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      # No registry-url: that writes an .npmrc expecting NODE_AUTH_TOKEN, and this run has no token.
+      # Node 26 ships npm 11, past the 11.5.1 floor trusted publishing needs.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install the contract's build dependencies
+        working-directory: ts
+        run: npm ci
+      # A Staging version (one carrying -pre) goes to the next dist-tag, so `npm install` keeps
+      # resolving to the newest Live release. prepack compiles the contract's TypeScript first.
+      - name: Publish @bespok3d/contract and @bespok3d/tooling
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in
+            *-pre*) dist_tag=next ;;
+            *) dist_tag=latest ;;
+          esac
+          (cd ts && npm publish --tag "$dist_tag")
+          (cd tooling && npm publish --tag "$dist_tag")
+
+  python-build:
+    needs: [gate, version-matches-tag]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Build the sdist and wheel
+        run: |
+          pip install build
+          python -m build python --outdir dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: dist/
+
+  # Kept apart from the build so the OIDC token exists only in a job that runs no build code.
+  pypi:
+    needs: python-build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

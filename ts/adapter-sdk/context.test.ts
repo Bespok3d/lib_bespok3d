@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import type { AdapterStepContext } from './api'
-import { parseStepPatch, pickStepContext } from './context'
+import type { AdapterStepContext } from './api.js'
+import { parseStepPatch, pickStepContext } from './context.js'
 
 describe('pickStepContext', () => {
   it('copies only the step fields and never an extra secret', () => {

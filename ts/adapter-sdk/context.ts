@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The step context crosses into the sandbox by structured clone, which copies every own field. An
 // app-side context carries credentials, so only these named fields are ever copied across.
-import type { AdapterStepContext, AdapterStepPatch } from './api'
+import type { AdapterStepContext, AdapterStepPatch } from './api.js'
 
 const STEP_CONTEXT_TEXT_KEYS = [
   'printerId', 'ip', 'runtimeUser', 'daemonToken', 'daemonCert',
