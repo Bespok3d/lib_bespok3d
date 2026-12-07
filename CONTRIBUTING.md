@@ -12,7 +12,7 @@ em-dash or en-dash; every identifier carries domain meaning; nesting beyond one 
 rule of three), and the working procedure. If you use an AI assistant, point it at that file;
 `AGENTS.md` sends non-Claude tools there too.
 
-Because other repos vendor this one as a submodule, treat every change here as a change to shared
+Because other repos install this one as a package, treat every change here as a change to shared
 surface. A detector's behavior, a helper's signature, or a contract shape moving here affects every
 repo that imports it, so keep changes small, additive, and covered by a test.
 

@@ -19,3 +19,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["bespok3d_contract", "bespok3d_patch"]
+
+# py.typed tells mypy the packages carry their own type hints (PEP 561); without it every consumer's
+# strict mypy refuses the import.
+[tool.setuptools.package-data]
+bespok3d_contract = ["py.typed"]
+bespok3d_patch = ["py.typed"]

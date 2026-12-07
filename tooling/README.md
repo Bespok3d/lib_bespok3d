@@ -6,28 +6,22 @@ detectors that enforce project-wide rules, and the plumbing every gate needs (a 
 a Python 3.11 toolchain). They live here once.
 
 This directory is not part of the `lib_bespok3d` library. Nothing here imports from
-`ts/` or `python/`, and nothing there imports from here. How repos consume it WILL change (a published
-package rather than a sibling checkout), so the coupling is held to one line per repo.
+`ts/` or `python/`, and nothing there imports from here. It ships as the npm package
+`@bespok3d/tooling`, so the coupling is held to one line per repo.
 
 ## How a repo consumes it
 
-One line, at the top of the repo's `scripts/check.sh`:
+Pin `@bespok3d/tooling` as a dev dependency in the repo's `package.json`, run `npm ci`, and put one line
+at the top of the repo's `scripts/check.sh`:
 
 ```sh
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-B3D_TOOLING="${B3D_TOOLING:-$REPO_ROOT/../lib_bespok3d/tooling}"   # depth matches where the repo sits
+B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path 2> /dev/null)}"
 . "$B3D_TOOLING/gate-lib.sh"
 ```
 
 That is the only line that knows where the tooling is. Override `B3D_TOOLING` in the environment to
 point a gate somewhere else.
-
-The same files ship as the npm package `@bespok3d/tooling`. A repo that installs it as a dev
-dependency changes that one line to read the installed copy, and no check changes:
-
-```sh
-B3D_TOOLING="${B3D_TOOLING:-$(npx --no-install b3d-tooling-path)}"
-```
 
 ## What `gate-lib.sh` gives you
 

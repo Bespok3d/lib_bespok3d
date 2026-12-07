@@ -5,12 +5,11 @@
 # gate_summary. Without it, 20-odd plugin repos would each carry a copy of run_check and a copy of the
 # interpreter provisioning, which is the duplication this whole split is meant to remove.
 #
-#   B3D_TOOLING="${B3D_TOOLING:-$REPO_ROOT/../../lib_bespok3d/tooling}"
+#   B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path 2> /dev/null)}"
 #   . "$B3D_TOOLING/gate-lib.sh"
 #
-# B3D_TOOLING is the ONE line in each repo that knows where the shared tooling lives. When it ships as
-# a package instead of a sibling checkout, each repo changes that line and nothing else; the checks
-# themselves never learn how the dependency arrives.
+# B3D_TOOLING is the ONE line in each repo that knows where the shared tooling lives: the installed
+# @bespok3d/tooling dev dependency. The checks themselves never learn how the dependency arrives.
 #
 # shellcheck shell=bash
 
@@ -82,12 +81,8 @@ manifest_origin_check() {
 # Every shell script the repo ships. shellcheck is not installable everywhere, so its absence is a
 # reported skip rather than a failure. Args: the dirs to search.
 #
-# The lib_bespok3d checkout is skipped because it gates itself, and dependency directories are
-# skipped because they are not the repo's own shell. They are pruned during descent rather than
-# matched by path, because a path match on `*/lib_bespok3d/*` also matches every file in
-# lib_bespok3d's own tree, which left the repo that owns the shared shell never checking any of it.
-# Pruning means a search root must be a directory inside the repo, never the repo root of the shared
-# checkout itself.
+# Dependency directories are skipped because they are not the repo's own shell. They are pruned
+# during descent rather than matched by path, so a search root must be a directory inside the repo.
 shellcheck_repo() {
     if ! command -v shellcheck > /dev/null 2>&1; then
         skip_check "shellcheck" "not installed: brew install shellcheck"
@@ -95,7 +90,7 @@ shellcheck_repo() {
     fi
     while IFS= read -r -d '' script; do
         run_check "shellcheck $(basename "$script")" shellcheck "$script"
-    done < <(find "$@" \( -name node_modules -o -name ".venv*" -o -name lib_bespok3d \) -prune -o \
+    done < <(find "$@" \( -name node_modules -o -name ".venv*" \) -prune -o \
         -name "*.sh" -print0 2>/dev/null)
 }
 
