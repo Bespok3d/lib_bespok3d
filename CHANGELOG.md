@@ -15,6 +15,9 @@
 - The printer now says which settings the installed version of a plugin knows, next to the values
   it holds. The app uses that list to tell a setting a newer version added, even one with no
   default that the printer holds no value for.
+- A repo's tests can now read another repo, such as the daemon or a plugin, at a pinned commit,
+  even in a bare clone. Before, those checks needed the other repo checked out beside it, so a CI
+  run that lacked it skipped them, and a local run read whatever that checkout held.
 
 ## 0.1.7
 

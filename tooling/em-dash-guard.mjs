@@ -23,6 +23,7 @@ const DEFAULT_SUFFIXES = ['.ts', '.tsx', '.mjs', '.py', '.json', '.md', '.css', 
 const EXCLUDED_DIRS = new Set([
   'node_modules', 'dist', 'out', 'app', 'assets', 'wheels', 'site-packages',
   '.venv', '.venv-tools', '.git', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.hypothesis',
+  '.pinned-sources',
 ])
 
 export function parseScope(argv) {

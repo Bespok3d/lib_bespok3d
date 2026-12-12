@@ -143,6 +143,35 @@ reopens an issue a maintainer closed, and never closes again an issue a maintain
 node "$B3D_TOOLING/issue-form-gate-run.mjs" .github/ISSUE_TEMPLATE
 ```
 
+## Reading another repo at a pinned commit
+
+**`pinned-source.mjs`** lets a repo's tests check it against another repo's source, the daemon's
+or a plugin's, at a pinned commit. A bare clone in CI reads the same source the owner's tree does,
+and the check never skips. The pins live in one file at the repo root, `pinned-sources.json`, which
+the tests and the CI workflow both read, so moving a pin is one edit:
+
+```json
+{
+  "daemon": { "repository": "Bespok3d/daemon", "commit": "<40-hex sha>", "sibling": "../daemon" }
+}
+```
+
+| Function | What it does |
+| --- | --- |
+| `pinnedSource(pinsFile, name)` | the clone that holds the pin: the sibling clone if it has the commit, otherwise a copy fetched once from GitHub into `.pinned-sources/` (gitignore it) |
+| `readPinnedFile(source, path)` | one file at the pinned commit; a missing file says to follow it and move the pin |
+| `extractPinnedTree(source)` | a temporary copy of the whole tree at the pin, with the clone's baked payloads (untracked files under a plugin's `files/`) laid over it |
+| `removePinnedTree(treeDir)` | removes that copy |
+
+A fetched copy is kept for the next run, and a moved pin fetches a new one beside it, so
+`.pinned-sources/` only grows: delete it whenever you like. The em-dash guard never walks it.
+
+A CI step that must bake into the clone before the tests run gets its path from the command:
+
+```sh
+clone_dir="$(npx --no-install b3d-pinned-source pinned-sources.json networking)"
+```
+
 ## Running the tooling's own tests
 
 ```sh

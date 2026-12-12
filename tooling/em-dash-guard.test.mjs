@@ -22,11 +22,13 @@ describe('em-dash guard: scope comes from the caller, detection does not', () =>
     sandbox = mkdtempSync(join(tmpdir(), 'b3d-em-dash-'))
     mkdirSync(join(sandbox, 'src'))
     mkdirSync(join(sandbox, 'node_modules'))
+    mkdirSync(join(sandbox, '.pinned-sources/daemon'), { recursive: true })
     mkdirSync(join(sandbox, 'etc'))
     writeFileSync(join(sandbox, 'src/clean.ts'), 'const answer = 42, and a comma\n')
     writeFileSync(join(sandbox, 'src/dirty.md'), `a banned ${EM_DASH} dash\n`)
     writeFileSync(join(sandbox, 'src/payload.bin'), `not authored ${EM_DASH}\n`)
     writeFileSync(join(sandbox, 'node_modules/vendored.md'), `someone else's ${EM_DASH}\n`)
+    writeFileSync(join(sandbox, '.pinned-sources/daemon/pinned.md'), `another repo's ${EM_DASH}\n`)
     writeFileSync(join(sandbox, 'etc/S99bespok3d'), `an init script ${EM_DASH}\n`)
   })
 

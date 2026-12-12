@@ -13,11 +13,13 @@
     "node": ">=20.11"
   },
   "bin": {
-    "b3d-tooling-path": "tooling-path.mjs"
+    "b3d-tooling-path": "tooling-path.mjs",
+    "b3d-pinned-source": "pinned-source.mjs"
   },
   "files": [
     "*.mjs",
     "!*.test.mjs",
+    "pinned-source.d.mts",
     "gate-lib.sh",
     "ruff.toml",
     "mypy.ini",
