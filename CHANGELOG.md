@@ -18,6 +18,11 @@
 - A repo's tests can now read another repo, such as the daemon or a plugin, at a pinned commit,
   even in a bare clone. Before, those checks needed the other repo checked out beside it, so a CI
   run that lacked it skipped them, and a local run read whatever that checkout held.
+- A plugin's service can now say who it runs as on the printer, with `runas`. It names a kind of
+  user, such as `klipper` or `nobody`, never a real user name, because each printer has its own
+  users. A service that says nothing runs as root, as before. The list of kinds and the rule for
+  "this plugin asks for root" now live here once, for the builder and the app, and for the daemon
+  once it moves to this version.
 
 ## 0.1.7
 

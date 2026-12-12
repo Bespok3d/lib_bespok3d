@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Who a plugin's service runs as on the printer. A manifest service names a CLASS in `runas`, never a
+// real user: each printer's jinni maps the class to a user that exists there, and a printer that has
+// no user for a class refuses the plugin before anything is placed. A service with no `runas` runs as
+// root, so a plugin written before the field existed keeps working. The Python half
+// (`bespok3d_contract.runas`) holds the same list and rules, and the shared vectors in `vectors/runas/`
+// hold both halves to them.
+
+export const RUNAS_CLASSES = ['root', 'klipper', 'default', 'web', 'service', 'unprivileged', 'guest', 'nobody'] as const
+
+export type RunasClass = (typeof RUNAS_CLASSES)[number]
+
+export const ROOT_RUNAS_CLASS: RunasClass = 'root'
+
+export const RUNAS_WHEN_UNDECLARED: RunasClass = ROOT_RUNAS_CLASS
+
+export interface DeclaredService {
+  readonly runas?: unknown
+}
+
+// An entry of `install.service` that is not an object declares no service, as the daemon reads it.
+function isDeclaredService(entry: unknown): entry is DeclaredService {
+  return typeof entry === 'object' && entry !== null && !Array.isArray(entry)
+}
+
+// What a service declared, with the undeclared default filled in. Not checked: a value that names no
+// class comes back as written, for `unknownRunasDeclarations` to report.
+export function declaredRunas(service: DeclaredService): unknown {
+  return service.runas ?? RUNAS_WHEN_UNDECLARED
+}
+
+export function isRunasClass(declared: unknown): declared is RunasClass {
+  return RUNAS_CLASSES.some((runasClass) => runasClass === declared)
+}
+
+// Every `runas` value among the services that names no class, in order, as written.
+export function unknownRunasDeclarations(services: readonly unknown[]): unknown[] {
+  return services.filter(isDeclaredService).map(declaredRunas).filter((declared) => !isRunasClass(declared))
+}
+
+// True when at least one service asks for the root class: the permission the store shows before
+// install. It reads the manifest only. A printer whose Klipper user is root runs a `klipper` service
+// as root too, and it holds only once `unknownRunasDeclarations` found nothing.
+export function declaresRoot(services: readonly unknown[]): boolean {
+  return services.filter(isDeclaredService).some((service) => declaredRunas(service) === ROOT_RUNAS_CLASS)
+}

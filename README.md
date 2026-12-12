@@ -27,6 +27,7 @@ lib_bespok3d/
       boundary.ts         shapes crossing the app main<->renderer boundary
       version.ts          the one version comparator (runtime, not a type)
       missing-setting.ts  the missing-setting refusal: its code and the batch reason (runtime)
+      runas.ts            the classes a plugin service may run as, and whether a plugin asks for root (runtime)
       contract.test.ts    compile-time shape pins + a runnable vitest
     adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
       index.ts            barrel: the public adapter SDK surface
@@ -44,6 +45,7 @@ lib_bespok3d/
     conftest.py           pytest setup for the Python tests
     bespok3d_contract/    the contract's Python half
       missing_setting.py  the missing-setting refusal: its code and the batch reason the daemon writes
+      runas.py            the classes a plugin service may run as, and whether a plugin asks for root
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
       engine.py           matcher and applier with confidence scores (port of the app's TS engine)
       _diff.py            unified diff text into hunks
@@ -64,8 +66,10 @@ lib_bespok3d/
       test_patch_package.py the package's public surface
       test_patch_parity.py  every plugin patch: apply_strict and GNU patch leave the same bytes
       test_missing_setting.py the missing-setting reason against its shared cases
+      test_runas.py       the runas classes and rules against their shared cases
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
+  vectors/runas/          the runas classes, the class when none is named, and plugins that do or do not ask for root
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
@@ -92,7 +96,9 @@ the plugin install path all read, because a version string that means one thing 
 something else on the next is how a compatibility floor stops holding. `contract/missing-setting.ts`
 is runtime code for the same reason across the wire: the daemon writes the missing-setting reason with
 the Python half, the app reads it with this one, and the shared cases in `vectors/missing-setting/`
-fail either half that drifts.
+fail either half that drifts. `contract/runas.ts` is runtime code too: the classes a plugin service
+may run as and the rule that a service naming none runs as root, held to the Python half by the
+shared cases in `vectors/runas/`.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle
@@ -109,8 +115,8 @@ models still produce that same sample.
 The TypeScript wire types here are the app side. The daemon's FastAPI Pydantic models
 (`daemon/api/schemas/*.py`) remain the Python wire source; a golden-fixture round-trip test keeps the
 two halves from drifting (see `python/bespok3d_contract/__init__.py` for the loop). The Python package
-carries one declaration so far, the missing-setting refusal, held to the TypeScript half by shared
-cases; the plan is to generate it and the TypeScript side from one shared source.
+carries two declarations so far, the missing-setting refusal and the runas classes, each held to
+the TypeScript half by shared cases; the plan is to generate it and the TypeScript side from one shared source.
 
 ## Naming reconciliation (not yet done)
 

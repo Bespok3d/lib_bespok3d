@@ -19,14 +19,35 @@ So a field changed on either side fails a test. The TS and Python wire shapes al
 naming conventions today (camelCase app projection vs snake_case Pydantic); reconciling them onto
 one convention is deferred until the contract is fully collected here and the SDK codegen is built.
 
-The one declaration here today is the missing-setting refusal (``missing_setting``): its code and
-the batch row reason the daemon writes, which the app reads through the TypeScript half. Shared
-vectors in ``vectors/missing-setting/`` hold both halves to the same bytes. The rest waits for the
+Two declarations live here today. The missing-setting refusal (``missing_setting``): its code and
+the batch row reason the daemon writes, which the app reads through the TypeScript half. And the
+``runas`` classes a plugin service may run as, with the rule that a service naming none runs as
+root. Shared vectors in ``vectors/missing-setting/`` and ``vectors/runas/`` hold both halves to the
+same answers. The rest waits for the
 codegen that makes this the single generated source.
 """
 
 from .missing_setting import MISSING_SETTING_CODE, missing_setting_batch_reason
+from .runas import (
+    ROOT_RUNAS_CLASS,
+    RUNAS_CLASSES,
+    RUNAS_WHEN_UNDECLARED,
+    declared_runas,
+    declares_root,
+    is_runas_class,
+    unknown_runas_declarations,
+)
 
-__all__ = ["MISSING_SETTING_CODE", "missing_setting_batch_reason"]
+__all__ = [
+    "MISSING_SETTING_CODE",
+    "ROOT_RUNAS_CLASS",
+    "RUNAS_CLASSES",
+    "RUNAS_WHEN_UNDECLARED",
+    "declared_runas",
+    "declares_root",
+    "is_runas_class",
+    "missing_setting_batch_reason",
+    "unknown_runas_declarations",
+]
 
 __version__ = "0.0.0"

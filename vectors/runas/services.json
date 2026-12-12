@@ -1,0 +1,18 @@
+{
+  "classes": ["root", "klipper", "default", "web", "service", "unprivileged", "guest", "nobody"],
+  "when_undeclared": "root",
+  "cases": [
+    { "label": "no services", "services": [], "declares_root": false, "unknown": [] },
+    { "label": "a service with no runas runs as root", "services": [{ "name": "tailscaled" }], "declares_root": true, "unknown": [] },
+    { "label": "a null runas is no runas", "services": [{ "name": "agent", "runas": null }], "declares_root": true, "unknown": [] },
+    { "label": "root named outright", "services": [{ "name": "agent", "runas": "root" }], "declares_root": true, "unknown": [] },
+    { "label": "no service asks for root", "services": [{ "name": "agent", "runas": "klipper" }, { "name": "helper", "runas": "nobody" }], "declares_root": false, "unknown": [] },
+    { "label": "one root service among others", "services": [{ "name": "agent", "runas": "web" }, { "name": "helper" }], "declares_root": true, "unknown": [] },
+    { "label": "root next to a runas that names no class", "services": [{ "name": "agent", "runas": "root" }, { "name": "helper", "runas": "lava" }], "declares_root": true, "unknown": ["lava"] },
+    { "label": "a real user name is not a class", "services": [{ "name": "agent", "runas": "lava" }], "declares_root": false, "unknown": ["lava"] },
+    { "label": "a class is lower case", "services": [{ "name": "agent", "runas": "Klipper" }], "declares_root": false, "unknown": ["Klipper"] },
+    { "label": "an empty runas is not a class", "services": [{ "name": "agent", "runas": "" }], "declares_root": false, "unknown": [""] },
+    { "label": "a runas that is not text", "services": [{ "name": "agent", "runas": 1000 }, { "name": "helper", "runas": ["klipper"] }], "declares_root": false, "unknown": [1000, ["klipper"]] },
+    { "label": "an entry that is not a service declares nothing", "services": [null, "agent", ["root"]], "declares_root": false, "unknown": [] }
+  ]
+}

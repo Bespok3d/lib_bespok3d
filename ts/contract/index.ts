@@ -8,7 +8,8 @@
 // app and the store install path read, which have to be one implementation or the same string means
 // different things on different paths. `./missing-setting` is runtime code for the same reason
 // across the wire: the daemon writes the missing-setting reason and the app reads it, so the code and
-// the shape live here once.
+// the shape live here once. `./runas` is runtime code for the same reason: the class names a plugin
+// service may run as, read by the builder and the app, and in Python by the daemon once it moves here.
 
 export type {
   Endpoint,
@@ -54,3 +55,15 @@ export {
 } from './compat.js'
 
 export { MISSING_SETTING_CODE, missingSettingBatchReason, batchReasonMissingSettings } from './missing-setting.js'
+
+export type { RunasClass, DeclaredService } from './runas.js'
+
+export {
+  RUNAS_CLASSES,
+  ROOT_RUNAS_CLASS,
+  RUNAS_WHEN_UNDECLARED,
+  declaredRunas,
+  isRunasClass,
+  unknownRunasDeclarations,
+  declaresRoot,
+} from './runas.js'
