@@ -121,11 +121,13 @@ adds no dependency to any repo that uses it. `lib_bespok3d`'s own `scripts/check
 
 ## The Python config files
 
-`ruff.toml`, `mypy.ini`, `pytest.ini` and `python-tools.txt` configure the Python that ships inside
-plugin and adapter packages. They are kept in step with `daemon/pyproject.toml` **by hand**: the daemon
-gates standalone and therefore owns its own config, but the rules are meant to be identical everywhere,
-so a rule change belongs in both places.
+`ruff.toml`, `mypy.ini` and `pytest.ini` configure the Python that ships inside plugin and adapter
+packages. They are kept in step with `daemon/pyproject.toml` **by hand**: the daemon gates standalone
+and therefore owns its own config, but the rules are meant to be identical everywhere, so a rule change
+belongs in both places.
 
 `python-tools.txt` pins every tool to an exact version, so a new release of ruff or mypy cannot turn a
 gate red on its own. Move a pin on purpose, like any other dependency. The tool venv remembers the list
-it was built from and rebuilds itself when the list changes.
+it was built from and rebuilds itself when the list changes. The daemon installs this same file into
+its own venv, so the tool versions have one source; its `requirements-dev.txt` holds only what the
+daemon needs beyond it.

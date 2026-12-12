@@ -129,8 +129,9 @@ b3d_python311_bin() {
 }
 
 # Build the shared tool venv if it is missing, was built against another interpreter, or was built
-# from another python-tools.txt. Call once, before any Python check. Exits the gate if 3.11 cannot be found: running the suite on a different
-# interpreter than the device would make a green gate meaningless.
+# from another python-tools.txt. Call once, before any Python check. Exits the gate if 3.11 cannot
+# be found: running the suite on a different interpreter than the device would make a green gate
+# meaningless.
 b3d_python_tools() {
     local interpreter
     interpreter="$(b3d_python311_bin || true)"

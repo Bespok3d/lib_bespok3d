@@ -1,5 +1,6 @@
-# The lint and test tools of the shared venv: the same tools as daemon/requirements-dev.txt. This is
-# tooling only: a package whose own tests need a runtime library declares that library in its own repo.
+# The lint and test tools of every Python gate: the shared venv installs this list, and so does the
+# daemon's own venv. This is tooling only: a package whose own tests need a runtime library declares
+# that library in its own repo.
 # Every version is exact. A range let each new release of a tool turn every Python gate red with no
 # code change; a pin moves only when someone moves it, and every gate rebuilds its venv on the change.
 pytest==9.2.0

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 [project]
 name = "bespok3d-contract"
-version = "0.1.2"
+version = "0.1.3"
 description = "Shared Python code of Bespok3d, the plugin manager for Klipper printers on stock firmware: a pure-Python patch engine and the app-to-daemon contract."
 readme = "README.md"
 requires-python = ">=3.11"
