@@ -7,13 +7,17 @@
 // udev rule, a program on root's path, a cron table) is read or run by root, and so is a placed
 // `system-bin` program, a `kernel-module` (root loads it at boot) or a `web-location` (the root web
 // server reads it), in any of their variants. A web interface module (`ui-module`) is not: the
-// browser runs it, and the printer serves it as the Klipper user. A link target is judged where it
-// lands, its `..` steps resolved first. A folder above a system folder holds it, and a target that
-// steps above its start or is not a full path could land anywhere, so both count as read by root
-// too. A target that opens on a layout name, such as `$BESPOK3D`, is judged by the Bespok3d folders
-// root runs or reads: its `etc` (boot scripts and web server settings), `bin`, `sbin`, `lib`,
-// Python environments and the daemon's own code in `var/lib/daemon`, and the folders above them;
-// the printer fills the name in and judges the rest. The Python half
+// browser runs it, and the printer serves it as the Klipper user. A link target is judged by the path
+// the manifest writes. A `..` step counts as read by root: the printer may hold a link on the way
+// (its DHCP lease folder links into the Bespok3d tree), so where the step lands cannot be read from
+// the text. A folder above a system folder holds it, and a target that is not a full path could land
+// anywhere, so both count too. A target that opens on `$BESPOK3D` is judged by the Bespok3d folders
+// root runs or reads: its `etc` (boot scripts and web server settings), `bin`, `sbin`, `lib`, Python
+// environments, the daemon's own code in `var/lib/daemon`, the access list in `auth`, the process
+// numbers in `run`, `var/db` and `var/active-watch`, and the folders above them. One that opens on
+// the Klipper or Moonraker config folder is read as the Klipper user. Any other name (a plugin
+// setting, `$PLUGIN_VENV`) or a `$` past the first step is filled in only on the printer, so the
+// store counts it as read by root and the printer judges the filled-in path. The Python half
 // (`bespok3d_contract.root_runs`) holds the same rule, and `vectors/runas/root-runs.json` holds
 // both halves to it.
 import { isJsonRecord, type JsonRecord } from './json-record.js'
@@ -26,9 +30,21 @@ const LAYOUT_NAME_SIGN = '$'
 const ROOT_READ_FOLDERS = ['etc', 'usr', 'bin', 'sbin', 'lib', 'lib64', 'boot', 'root', 'var/spool/cron'].map(
   (folder) => folder.split('/'),
 )
-const LAYOUT_ROOT_FOLDERS = ['bin', 'sbin', 'etc', 'lib', 'venv', 'venv-plugins', 'var/lib/daemon'].map(
-  (folder) => ['$BESPOK3D', ...folder.split('/')],
-)
+const LAYOUT_ROOT_NAME = '$BESPOK3D'
+const KLIPPER_USER_LAYOUT_NAMES = new Set(['$BESPOK3D_KLIPPER', '$BESPOK3D_MOONRAKER'])
+const LAYOUT_ROOT_FOLDERS = [
+  'bin',
+  'sbin',
+  'etc',
+  'lib',
+  'venv',
+  'venv-plugins',
+  'var/lib/daemon',
+  'auth',
+  'run',
+  'var/db',
+  'var/active-watch',
+].map((folder) => [LAYOUT_ROOT_NAME, ...folder.split('/')])
 
 function sectionOf(value: unknown): JsonRecord {
   return isJsonRecord(value) ? value : {}
@@ -45,24 +61,6 @@ function holdsSomething(value: unknown): boolean {
   return Boolean(value)
 }
 
-// The segments of a full path or a layout-named one, its `.` and `..` steps resolved. A `..` above `/`
-// stays at `/`, as Linux resolves it; one above the layout name is null: where it lands is unknown.
-function resolvedSegments(target: string): string[] | null {
-  const written = target.split('/').filter((segment) => segment !== '' && segment !== '.')
-  const start = target.startsWith(LAYOUT_NAME_SIGN) ? written.slice(0, 1) : []
-  return written.slice(start.length).reduce<string[] | null>(
-    (resolved, segment) => resolvedStep(resolved, segment, start.length),
-    start,
-  )
-}
-
-function resolvedStep(resolved: string[] | null, segment: string, anchorLength: number): string[] | null {
-  if (resolved === null) return null
-  if (segment !== PARENT_FOLDER) return [...resolved, segment]
-  if (resolved.length > anchorLength) return resolved.slice(0, -1)
-  return anchorLength === 0 ? resolved : null
-}
-
 function startsWith(segments: readonly string[], prefix: readonly string[]): boolean {
   return prefix.every((segment, index) => segments[index] === segment)
 }
@@ -71,11 +69,26 @@ function holds(folder: readonly string[], target: readonly string[]): boolean {
   return startsWith(target, folder) || startsWith(folder, target)
 }
 
-function isReadByRoot(target: string): boolean {
+function readByRootWhereverItLands(target: string, segments: readonly string[]): boolean {
   const opensOnLayoutName = target.startsWith(LAYOUT_NAME_SIGN)
-  const segments = opensOnLayoutName || target.startsWith('/') ? resolvedSegments(target) : null
-  if (segments === null || segments.includes(INIT_D_FOLDER)) return true
-  if (opensOnLayoutName) return LAYOUT_ROOT_FOLDERS.some((folder) => holds(folder, segments))
+  const laterSteps = opensOnLayoutName ? segments.slice(1) : segments
+  return (
+    !(opensOnLayoutName || target.startsWith('/')) ||
+    segments.includes(PARENT_FOLDER) ||
+    segments.includes(INIT_D_FOLDER) ||
+    laterSteps.some((step) => step.includes(LAYOUT_NAME_SIGN))
+  )
+}
+
+function isReadByRootFrom(layoutName: string, segments: readonly string[]): boolean {
+  if (layoutName === LAYOUT_ROOT_NAME) return LAYOUT_ROOT_FOLDERS.some((folder) => holds(folder, segments))
+  return !KLIPPER_USER_LAYOUT_NAMES.has(layoutName)
+}
+
+function isReadByRoot(target: string): boolean {
+  const segments = target.split('/').filter((segment) => segment !== '' && segment !== '.')
+  if (readByRootWhereverItLands(target, segments)) return true
+  if (target.startsWith(LAYOUT_NAME_SIGN)) return isReadByRootFrom(segments[0] ?? '', segments)
   return ROOT_READ_FOLDERS.some((folder) => holds(folder, segments))
 }
 

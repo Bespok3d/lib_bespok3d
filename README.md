@@ -112,10 +112,12 @@ may run as, the rule that a service naming none runs as root, and the flag a pri
 for each class it maps, held to the Python half by the shared cases in `vectors/runas/`.
 `contract/root-runs.ts` widens that to everything root runs from a plugin: a root service, a
 kernel module, the older start and stop commands, a boot script, a link into a system folder (a udev
-rule, a program on root's path, a cron table) and a `system-bin` program in any variant. A link to a
+rule, a program on root's path, a cron table), a link into a Bespok3d folder root runs or reads,
+and a placed `system-bin` program, `kernel-module` or `web-location` in any variant. A link to a
 folder above a system folder, one that steps up with `..` and one that is not a full path count too.
-It reads the link target as the manifest writes it; a target built from a setting or a layout name,
-such as `$BESPOK3D`, is checked by the daemon only. `contract/refusal.ts` is runtime code for the
+It reads the link target as the manifest writes it: a target that opens on `$BESPOK3D` is judged by
+the Bespok3d folders, and one built from any other setting is counted as root's, since only the
+printer knows where it lands. `contract/refusal.ts` is runtime code for the
 same reason: the daemon writes a refusal as a code with its parameters plus the English sentence,
 and the app writes the sentence in the user's language from the code, showing the English one only
 for a code or parameters it does not know. The shared cases in `vectors/refusal/` hold both halves

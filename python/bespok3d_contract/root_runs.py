@@ -9,12 +9,17 @@ folder is a boot script, a link into a system folder (a udev rule, a program on 
 table) is read or run by root, and so is a placed ``system-bin`` program, a ``kernel-module`` (root
 loads it at boot) or a ``web-location`` (the root web server reads it), in any of their variants. A
 web interface module (``ui-module``) is not: the browser runs it, and the printer serves it as the
-Klipper user. A link target is judged where it lands, its ``..`` steps resolved first. A folder
-above a system folder holds it, and a target that steps above its start or is not a full path could
-land anywhere, so both count as read by root too. A target that opens on a layout name, such as
-``$BESPOK3D``, is judged by the Bespok3d folders root runs or reads: its ``etc`` (boot scripts and
-web server settings), ``bin``, ``sbin``, ``lib``, Python environments and the daemon's own code in
-``var/lib/daemon``, and the folders above them; the printer fills the name in and judges the rest.
+Klipper user. A link target is judged by the path the
+manifest writes. A ``..`` step counts as read by root: the printer may hold a link on the way (its
+DHCP lease folder links into the Bespok3d tree), so where the step lands cannot be read from the
+text. A folder above a system folder holds it, and a target that is not a full path could land
+anywhere, so both count too. A target that opens on ``$BESPOK3D`` is judged by the Bespok3d folders
+root runs or reads: its ``etc`` (boot scripts and web server settings), ``bin``, ``sbin``, ``lib``,
+Python environments, the daemon's own code in ``var/lib/daemon``, the access list in ``auth``, the
+process numbers in ``run``, ``var/db`` and ``var/active-watch``, and the folders above them. One
+that opens on the Klipper or Moonraker config folder is read as the Klipper user. Any other name
+(a plugin setting, ``$PLUGIN_VENV``) or a ``$`` past the first step is filled in only on the
+printer, so the store counts it as read by root and the printer judges the filled-in path.
 The TypeScript half (``@bespok3d/contract``) holds the same rule, and ``vectors/runas/root-
 runs.json`` holds both halves to it.
 """
@@ -28,13 +33,18 @@ INIT_D_FOLDER = "init.d"
 ROOT_READ_CLASSES = frozenset({"system-bin", "kernel-module", "web-location"})
 PARENT_FOLDER = ".."
 LAYOUT_NAME_SIGN = "$"
+LAYOUT_ROOT_NAME = "$BESPOK3D"
+KLIPPER_USER_LAYOUT_NAMES = frozenset({"$BESPOK3D_KLIPPER", "$BESPOK3D_MOONRAKER"})
 ROOT_READ_FOLDERS = tuple(
     folder.split("/")
     for folder in ("etc", "usr", "bin", "sbin", "lib", "lib64", "boot", "root", "var/spool/cron")
 )
 LAYOUT_ROOT_FOLDERS = tuple(
-    ["$BESPOK3D", *folder.split("/")]
-    for folder in ("bin", "sbin", "etc", "lib", "venv", "venv-plugins", "var/lib/daemon")
+    [LAYOUT_ROOT_NAME, *folder.split("/")]
+    for folder in (
+        "bin", "sbin", "etc", "lib", "venv", "venv-plugins", "var/lib/daemon", "auth", "run",
+        "var/db", "var/active-watch",
+    )
 )
 
 
@@ -46,44 +56,33 @@ def _list_of(value: object) -> Sequence[object]:
     return value if isinstance(value, list) else []
 
 
-def _resolved_segments(target: str) -> list[str] | None:
-    """The segments of a full path or a layout-named one, its ``.`` and ``..`` steps resolved.
-
-    A ``..`` above ``/`` stays at ``/``, as Linux resolves it; one above the layout name is None:
-    where it lands is unknown.
-    """
-    written = [segment for segment in target.split("/") if segment not in ("", ".")]
-    anchor = written[:1] if target.startswith(LAYOUT_NAME_SIGN) else []
-    resolved: list[str] | None = list(anchor)
-    for segment in written[len(anchor):]:
-        resolved = _resolved_step(resolved, segment, len(anchor))
-    return resolved
-
-
-def _resolved_step(
-    resolved: list[str] | None, segment: str, anchor_length: int
-) -> list[str] | None:
-    if resolved is None:
-        return None
-    if segment != PARENT_FOLDER:
-        return [*resolved, segment]
-    if len(resolved) > anchor_length:
-        return resolved[:-1]
-    return resolved if anchor_length == 0 else None
-
-
 def _holds(folder: list[str], target: list[str]) -> bool:
     return target[: len(folder)] == folder or folder[: len(target)] == target
 
 
-def is_read_by_root(target: str) -> bool:
+def _read_by_root_wherever_it_lands(target: str, segments: list[str]) -> bool:
     opens_on_layout_name = target.startswith(LAYOUT_NAME_SIGN)
-    absolute = opens_on_layout_name or target.startswith("/")
-    segments = _resolved_segments(target) if absolute else None
-    if segments is None or INIT_D_FOLDER in segments:
-        return True
-    if opens_on_layout_name:
+    later_steps = segments[1:] if opens_on_layout_name else segments
+    return (
+        not (opens_on_layout_name or target.startswith("/"))
+        or PARENT_FOLDER in segments
+        or INIT_D_FOLDER in segments
+        or any(LAYOUT_NAME_SIGN in step for step in later_steps)
+    )
+
+
+def _is_read_by_root_from(layout_name: str, segments: list[str]) -> bool:
+    if layout_name == LAYOUT_ROOT_NAME:
         return any(_holds(folder, segments) for folder in LAYOUT_ROOT_FOLDERS)
+    return layout_name not in KLIPPER_USER_LAYOUT_NAMES
+
+
+def is_read_by_root(target: str) -> bool:
+    segments = [segment for segment in target.split("/") if segment not in ("", ".")]
+    if _read_by_root_wherever_it_lands(target, segments):
+        return True
+    if target.startswith(LAYOUT_NAME_SIGN):
+        return _is_read_by_root_from(segments[0], segments)
     return any(_holds(folder, segments) for folder in ROOT_READ_FOLDERS)
 
 
@@ -98,7 +97,9 @@ def _places_what_root_reads(placements: Sequence[object]) -> bool:
         for placement in records_in(placements)
         for entry in (placement, *records_in(_list_of(placement.get("variants"))))
     ]
-    return any(entry.get("class") in ROOT_READ_CLASSES for entry in placed)
+    classes = [entry.get("class") for entry in placed]
+    return any(isinstance(placed_class, str) and placed_class in ROOT_READ_CLASSES
+               for placed_class in classes)
 
 
 def root_runs_plugin_files(manifest: object) -> bool:

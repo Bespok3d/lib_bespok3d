@@ -36,7 +36,7 @@
     {"label": "a link into a layout folder's init.d", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc/init.d/S50agent"}]}}, "root_runs": true},
     {"label": "a Klipper config file in a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/agent.cfg"}]}}, "root_runs": false},
     {"label": "a folder in the user's home that holds no system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava"}]}}, "root_runs": false},
-    {"label": "a link that steps back into the user's home", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava/../lava/fluidd"}]}}, "root_runs": false},
+    {"label": "a link that steps up, which a printer link on the way can carry anywhere", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava/../lava/fluidd"}]}}, "root_runs": true},
     {"label": "a link at the layout's etc folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc"}]}}, "root_runs": true},
     {"label": "a link at the layout folder itself", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D"}]}}, "root_runs": true},
     {"label": "a link that steps into the layout's etc folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/usr/../etc"}]}}, "root_runs": true},
@@ -45,7 +45,18 @@
     {"label": "a link into the daemon's own code", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/lib/daemon/x"}]}}, "root_runs": true},
     {"label": "a link at the folder that holds the daemon's code", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/lib"}]}}, "root_runs": true},
     {"label": "a link into a plugin's data folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/lib/cam/x"}]}}, "root_runs": false},
-    {"label": "a link that steps back within a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/x/../agent.cfg"}]}}, "root_runs": false},
-    {"label": "a web interface module", "manifest": {"install": {"place": [{"src": "files/ui/x.mjs", "class": "ui-module"}]}}, "root_runs": false}
+    {"label": "a link that steps up within a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/x/../agent.cfg"}]}}, "root_runs": true},
+    {"label": "a web interface module", "manifest": {"install": {"place": [{"src": "files/ui/x.mjs", "class": "ui-module"}]}}, "root_runs": false},
+    {"label": "a link that steps up through the printer's lease folder link into the daemon's Python", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/var/db/dhcpcd/../../../venv/x.pth"}]}}, "root_runs": true},
+    {"label": "a link into the access list folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/auth/acl.json"}]}}, "root_runs": true},
+    {"label": "a link into the process number folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/run/x.pid"}]}}, "root_runs": true},
+    {"label": "a link into the layout's var/db folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/db/x"}]}}, "root_runs": true},
+    {"label": "a link into the active-watch folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/active-watch/x"}]}}, "root_runs": true},
+    {"label": "a layout name past the first step", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/$BESPOK3D/etc/x"}]}}, "root_runs": true},
+    {"label": "a layout name written in braces", "manifest": {"install": {"symlinks": [{"from": "x", "to": "${BESPOK3D}/etc/x"}]}}, "root_runs": true},
+    {"label": "a plugin setting as the folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$RULES_DIR/99.rules"}]}}, "root_runs": true},
+    {"label": "the plugin's own Python environment", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$PLUGIN_VENV/lib/x.pth"}]}}, "root_runs": true},
+    {"label": "a Moonraker config file in a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_MOONRAKER/agent.conf"}]}}, "root_runs": false},
+    {"label": "a placed class that is not text", "manifest": {"install": {"place": [{"src": "files/tool", "class": ["system-bin"]}]}}, "root_runs": false}
   ]
 }
