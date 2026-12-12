@@ -5,6 +5,10 @@
 # but the RULES are meant to be the same everywhere, so a change to one belongs in both.
 
 line-length = 100
+# The printer runs Python 3.11. Without a stated target each ruff release picks its own default, and
+# two releases then disagree on whether a module such as tomllib is stdlib, so the import order that
+# one gate accepts the other rejects.
+target-version = "py311"
 
 [lint]
 # E/W: pycodestyle  F: pyflakes  I: import order  N: naming

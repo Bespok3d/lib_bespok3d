@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 
 PYTHON_ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT = tomllib.loads((PYTHON_ROOT / "pyproject.toml").read_text())
