@@ -6,6 +6,9 @@
   list of its manifest. The app reads that list from every adapter it holds, so a new kind of printer
   is offered the right adapter without a new app release. A broken list refuses the adapter, here in
   its pull request and in the app, instead of quietly matching nothing.
+- The same rules also tell the app whether a device on the network is a printer at all, so a new
+  kind of printer shows in the scan without a new app release. A service rule matches any service
+  the device announced, so a printer that shows its web page first is still recognized.
 
 ## 0.1.7
 

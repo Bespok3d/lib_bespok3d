@@ -37,7 +37,7 @@ lib_bespok3d/
       runner.ts           serveAdapter: the client side of the port (runtime)
       metadata.ts         the manifest's adapter description, read and checked (runtime)
       manifest.ts         the rules an adapter manifest must meet before the app runs it (runtime)
-      discovery.ts        the manifest's discovery rules, and which adapter a found device matches (runtime)
+      discovery.ts        the manifest's discovery rules: which adapter a found device matches, and whether it is surely a printer (runtime)
       *.test.ts           vitest for each
   python/                 Python packages: bespok3d_contract and bespok3d_patch
     pyproject.toml
