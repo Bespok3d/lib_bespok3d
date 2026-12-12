@@ -1,6 +1,6 @@
 {
   "name": "@bespok3d/contract",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Shared Bespok3d SDK contract (app<->daemon wire + main<->renderer boundary types) and the adapter SDK (sandbox messages, client runner).",
   "license": "AGPL-3.0-or-later",
   "repository": {

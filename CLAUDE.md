@@ -16,8 +16,10 @@ Read `README.md` for the full layout. In short:
 - `ts/`: the `@bespok3d/contract` package. Mostly TypeScript types: the app-to-daemon HTTP wire shapes
   (`contract/wire.ts`) and the GPG key types shared across the app's main-to-renderer boundary
   (`contract/keys.ts`). Those exports are types, so consumers `import type` and the import is erased from
-  every bundle. `contract/version.ts` is the one runtime exception in `contract/`: the single version
-  comparator the app's main process, its renderer and the plugin install path all read. A second
+  every bundle. The runtime exceptions in `contract/` are the single version comparator
+  (`contract/version.ts`) the app's main process, its renderer and the plugin install path all read,
+  the update-offer rule and compatibility verdict built on it (`offer.ts`, `compat.ts`), and the
+  missing-setting reason the daemon writes and the app reads (`missing-setting.ts`). A second
   comparator is forbidden, because a version string cannot be allowed to mean one thing on one path and
   something else on the next.
 - `ts/adapter-sdk/`: the adapter SDK, runtime code. The app host and every adapter client both import it:

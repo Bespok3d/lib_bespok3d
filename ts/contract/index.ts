@@ -3,10 +3,12 @@
 // @bespok3d/contract - the shared wire + boundary types of the Bespok3d SDK (ADR-0038). Collected from
 // the app where they were hand-mirrored across the main<->renderer boundary and the app<->daemon wire.
 // The wire and boundary shapes are pure types, erased at build time, so consumers import them with
-// `import type`. `./version` and `./offer` are the exception and the only runtime code here: the single
-// version comparator and the single update-offer rule both halves of the app and the store install
-// path read, which have to be one implementation or the same string means different things on
-// different paths.
+// `import type`. `./version`, `./offer` and `./compat` are the exception: the single version
+// comparator, the single update-offer rule and the single compatibility verdict both halves of the
+// app and the store install path read, which have to be one implementation or the same string means
+// different things on different paths. `./missing-setting` is runtime code for the same reason
+// across the wire: the daemon writes the missing-setting reason and the app reads it, so the code and
+// the shape live here once.
 
 export type {
   Endpoint,
@@ -50,3 +52,5 @@ export {
   daemonMeetsFloor,
   jinniMeetsFloor,
 } from './compat.js'
+
+export { MISSING_SETTING_CODE, missingSettingBatchReason, batchReasonMissingSettings } from './missing-setting.js'

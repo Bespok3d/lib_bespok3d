@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7
+
+- The reason the printer gives when a plugin needs a setting with no value now lives here, once, for
+  the daemon and the app. The daemon writes it with the Python package and the app reads it with the
+  npm package, and shared test cases fail either side that writes it differently. Before, each side
+  kept its own copy, so a change on one side could quietly stop the app from naming the setting.
+
 ## 0.1.6
 
 - A gate now writes each check's output to a file with a random name, and removes it however the

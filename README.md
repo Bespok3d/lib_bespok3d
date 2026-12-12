@@ -26,6 +26,7 @@ lib_bespok3d/
       keys.ts             GPG key types shared across the app main<->renderer boundary
       boundary.ts         shapes crossing the app main<->renderer boundary
       version.ts          the one version comparator (runtime, not a type)
+      missing-setting.ts  the missing-setting refusal: its code and the batch reason (runtime)
       contract.test.ts    compile-time shape pins + a runnable vitest
     adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
       index.ts            barrel: the public adapter SDK surface
@@ -35,10 +36,11 @@ lib_bespok3d/
       context.ts          the step context fields allowed into the sandbox (runtime)
       runner.ts           serveAdapter: the client side of the port (runtime)
       *.test.ts           vitest for each
-  python/                 Python packages: bespok3d_contract (skeleton) and bespok3d_patch
+  python/                 Python packages: bespok3d_contract and bespok3d_patch
     pyproject.toml
     conftest.py           pytest setup for the Python tests
-    bespok3d_contract/__init__.py
+    bespok3d_contract/    the contract's Python half
+      missing_setting.py  the missing-setting refusal: its code and the batch reason the daemon writes
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
       engine.py           matcher and applier with confidence scores (port of the app's TS engine)
       _diff.py            unified diff text into hunks
@@ -58,7 +60,9 @@ lib_bespok3d/
       test_patch_strict.py  the GNU-written cases through apply_strict
       test_patch_package.py the package's public surface
       test_patch_parity.py  every plugin patch: apply_strict and GNU patch leave the same bytes
+      test_missing_setting.py the missing-setting reason against its shared cases
   vectors/patch/          shared patch cases, read by the Python tests
+  vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
@@ -82,7 +86,10 @@ consumer; no repo reaches into this one by path. The wire and boundary exports a
 consumers `import type` and those imports are erased from every bundle. `contract/version.ts` is the
 one exception in `contract/`: the single version comparator the app's main process, its renderer and
 the plugin install path all read, because a version string that means one thing on one path and
-something else on the next is how a compatibility floor stops holding.
+something else on the next is how a compatibility floor stops holding. `contract/missing-setting.ts`
+is runtime code for the same reason across the wire: the daemon writes the missing-setting reason with
+the Python half, the app reads it with this one, and the shared cases in `vectors/missing-setting/`
+fail either half that drifts.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle
@@ -99,7 +106,8 @@ models still produce that same sample.
 The TypeScript wire types here are the app side. The daemon's FastAPI Pydantic models
 (`daemon/api/schemas/*.py`) remain the Python wire source; a golden-fixture round-trip test keeps the
 two halves from drifting (see `python/bespok3d_contract/__init__.py` for the loop). The Python package
-is a skeleton for now; the plan is to generate it and the TypeScript side from one shared source.
+carries one declaration so far, the missing-setting refusal, held to the TypeScript half by shared
+cases; the plan is to generate it and the TypeScript side from one shared source.
 
 ## Naming reconciliation (not yet done)
 

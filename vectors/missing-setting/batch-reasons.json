@@ -1,0 +1,15 @@
+{
+  "encoded": [
+    { "settings": ["SPOOLMAN_SERVER"], "reason": "missing_setting: [\"SPOOLMAN_SERVER\"]" },
+    { "settings": ["PANDA_HOST", "API_KEY"], "reason": "missing_setting: [\"PANDA_HOST\",\"API_KEY\"]" },
+    { "settings": ["A, B"], "reason": "missing_setting: [\"A, B\"]" },
+    { "settings": ["CITTÀ"], "reason": "missing_setting: [\"CITTÀ\"]" }
+  ],
+  "decoded": [
+    { "reason": "missing_setting: [\"PANDA_HOST\", \"API_KEY\"]", "settings": ["PANDA_HOST", "API_KEY"] },
+    { "reason": "missing_setting: not json", "settings": null },
+    { "reason": "missing_setting: {\"SPOOLMAN_SERVER\": true}", "settings": null },
+    { "reason": "integrity: [\"SPOOLMAN_SERVER\"]", "settings": null },
+    { "reason": "Needs a value for SPOOLMAN_SERVER", "settings": null }
+  ]
+}
