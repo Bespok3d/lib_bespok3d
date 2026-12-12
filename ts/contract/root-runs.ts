@@ -5,13 +5,18 @@
 // as root, a kernel module is loaded by root, the older `start` and `stop` commands are run as root, a
 // link into an init.d folder is a boot script, a link into a system folder (a udev rule, a program on
 // root's path, a cron table) is read or run by root, and so is a `system-bin` program, in any of its
-// variants. The Python half (`bespok3d_contract.root_runs`) holds the same rule, and
+// variants. A folder above a system folder holds it, and a target that steps up with `..` or is not a
+// full path could land anywhere, so both count as read by root too. A target that opens on a layout
+// name, such as `$BESPOK3D`, is judged by its init.d folder only: the printer fills the name in and
+// judges the rest. The Python half (`bespok3d_contract.root_runs`) holds the same rule, and
 // `vectors/runas/root-runs.json` holds both halves to it.
 import { isJsonRecord, type JsonRecord } from './json-record.js'
 import { declaresRoot } from './runas.js'
 
 const INIT_D_FOLDER = 'init.d'
 const SYSTEM_BIN_CLASS = 'system-bin'
+const PARENT_FOLDER = '..'
+const LAYOUT_NAME_SIGN = '$'
 const ROOT_READ_FOLDERS = ['/etc', '/usr', '/bin', '/sbin', '/lib', '/lib64', '/boot', '/root', '/var/spool/cron']
 
 function sectionOf(value: unknown): JsonRecord {
@@ -38,9 +43,15 @@ function liesIn(target: string, folder: string): boolean {
   return pathSegments(folder).every((segment, index) => targetSegments[index] === segment)
 }
 
+function holds(folder: string, target: string): boolean {
+  return liesIn(target, folder) || liesIn(folder, target)
+}
+
 function isReadByRoot(target: string): boolean {
-  if (pathSegments(target).includes(INIT_D_FOLDER)) return true
-  return target.startsWith('/') && ROOT_READ_FOLDERS.some((folder) => liesIn(target, folder))
+  const segments = pathSegments(target)
+  if (segments.includes(INIT_D_FOLDER) || segments.includes(PARENT_FOLDER)) return true
+  if (target.startsWith(LAYOUT_NAME_SIGN)) return false
+  return !target.startsWith('/') || ROOT_READ_FOLDERS.some((folder) => holds(folder, target))
 }
 
 function linksWhereRootReads(links: readonly JsonRecord[]): boolean {

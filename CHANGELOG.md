@@ -38,7 +38,8 @@
 - Whether root runs anything a plugin ships now lives here too: a service with no user, a kernel
   module, a start or stop command, a boot script, a file in a system folder such as a udev rule, or a
   program on root's own path. The store can show the root permission for each of them, not only for
-  root services.
+  root services. A link to a folder that holds a system folder, one that steps up with `..`, and one
+  that is not a full path count too, since they could land in a system folder.
 
 ## 0.1.7
 

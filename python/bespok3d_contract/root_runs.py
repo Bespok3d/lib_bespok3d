@@ -6,9 +6,12 @@ It is the root permission the store shows before install, and the rule the daemo
 plugin's files root's by. A service with no ``runas`` (or ``root``) runs as root, a kernel module is
 loaded by root, the older ``start`` and ``stop`` commands are run as root, a link into an init.d
 folder is a boot script, a link into a system folder (a udev rule, a program on root's path, a cron
-table) is read or run by root, and so is a ``system-bin`` program, in any of its variants. The
-TypeScript half (``@bespok3d/contract``) holds the same rule, and ``vectors/runas/root-runs.json``
-holds both halves to it.
+table) is read or run by root, and so is a ``system-bin`` program, in any of its variants. A folder
+above a system folder holds it, and a target that steps up with ``..`` or is not a full path could
+land anywhere, so both count as read by root too. A target that opens on a layout name, such as
+``$BESPOK3D``, is judged by its init.d folder only: the printer fills the name in and judges the
+rest. The TypeScript half (``@bespok3d/contract``) holds the same rule, and
+``vectors/runas/root-runs.json`` holds both halves to it.
 """
 
 from collections.abc import Mapping, Sequence
@@ -18,6 +21,8 @@ from .runas import declares_root
 
 INIT_D_FOLDER = "init.d"
 SYSTEM_BIN_CLASS = "system-bin"
+PARENT_FOLDER = ".."
+LAYOUT_NAME_SIGN = "$"
 ROOT_READ_FOLDERS = (
     "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/root", "/var/spool/cron",
 )
@@ -40,10 +45,17 @@ def _lies_in(target: str, folder: str) -> bool:
     return _path_segments(target)[: len(folder_segments)] == folder_segments
 
 
+def _holds(folder: str, target: str) -> bool:
+    return _lies_in(target, folder) or _lies_in(folder, target)
+
+
 def is_read_by_root(target: str) -> bool:
-    if INIT_D_FOLDER in _path_segments(target):
+    segments = _path_segments(target)
+    if INIT_D_FOLDER in segments or PARENT_FOLDER in segments:
         return True
-    return target.startswith("/") and any(_lies_in(target, folder) for folder in ROOT_READ_FOLDERS)
+    if target.startswith(LAYOUT_NAME_SIGN):
+        return False
+    return not target.startswith("/") or any(_holds(folder, target) for folder in ROOT_READ_FOLDERS)
 
 
 def _links_where_root_reads(links: Sequence[object]) -> bool:

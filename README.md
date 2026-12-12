@@ -108,8 +108,10 @@ may run as, the rule that a service naming none runs as root, and the flag a pri
 for each class it maps, held to the Python half by the shared cases in `vectors/runas/`.
 `contract/root-runs.ts` widens that to everything root runs from a plugin: a root service, a
 kernel module, the older start and stop commands, a boot script, a link into a system folder (a udev
-rule, a program on root's path, a cron table) and a `system-bin` program in any variant. It reads the
-link target as the manifest writes it; a target built from a setting is checked by the daemon only.
+rule, a program on root's path, a cron table) and a `system-bin` program in any variant. A link to a
+folder above a system folder, one that steps up with `..` and one that is not a full path count too.
+It reads the link target as the manifest writes it; a target built from a setting or a layout name,
+such as `$BESPOK3D`, is checked by the daemon only.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle

@@ -24,6 +24,14 @@
     {"label": "a link into the plugin tree", "manifest": {"install": {"symlinks": [{"from": "bin", "to": "$BESPOK3D/usr/local/plugins/x/bin"}]}}, "root_runs": false},
     {"label": "a web folder in the user's home", "manifest": {"install": {"symlinks": [{"from": "dist", "to": "/home/lava/fluidd"}]}}, "root_runs": false},
     {"label": "a folder whose name only starts like a system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/etcetera/x"}]}}, "root_runs": false},
-    {"label": "a system program in one variant", "manifest": {"install": {"place": [{"name": "tool", "class": "bin", "variants": [{"when": {"arch": "aarch64"}, "src": "bin/tool", "class": "system-bin"}]}]}}, "root_runs": true}
+    {"label": "a system program in one variant", "manifest": {"install": {"place": [{"name": "tool", "class": "bin", "variants": [{"when": {"arch": "aarch64"}, "src": "bin/tool", "class": "system-bin"}]}]}}, "root_runs": true},
+    {"label": "a link that steps up out of the user's home into a system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava/../../etc/profile.d/x.sh"}]}}, "root_runs": true},
+    {"label": "a link that steps up out of a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/../../etc/x"}]}}, "root_runs": true},
+    {"label": "a link to a folder above a system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/var/spool"}]}}, "root_runs": true},
+    {"label": "a link to the root folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/"}]}}, "root_runs": true},
+    {"label": "a link with a relative target", "manifest": {"install": {"symlinks": [{"from": "x", "to": "etc/x"}]}}, "root_runs": true},
+    {"label": "a link into a layout folder's init.d", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc/init.d/S50agent"}]}}, "root_runs": true},
+    {"label": "a Klipper config file in a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/agent.cfg"}]}}, "root_runs": false},
+    {"label": "a folder in the user's home that holds no system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava"}]}}, "root_runs": false}
   ]
 }
