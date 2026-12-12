@@ -9,6 +9,9 @@
 - The same rules also tell the app whether a device on the network is a printer at all, so a new
   kind of printer shows in the scan without a new app release. A service rule matches any service
   the device announced, so a printer that shows its web page first is still recognized.
+- A failing gate now shows each failed check's output exactly as the check wrote it. Before, a
+  backslash in that output turned into a line break or a tab, and a `\c` cut off the rest of the
+  report.
 
 ## 0.1.7
 

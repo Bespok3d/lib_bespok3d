@@ -63,3 +63,19 @@ function describeOutputFile(bashBuild) {
 }
 
 BASH_BUILDS.forEach((bashBuild) => describe(`the gate output file under ${bashBuild}`, () => describeOutputFile(bashBuild)))
+
+// The summary once printed failures through printf %b, so a backslash in a check's output turned into
+// a line break, a tab or, at \c, the end of the report.
+const OUTPUT_WITH_BACKSLASHES = String.raw`C:\new\tests failed\c and the rest`
+
+function describeFailureSummary(bashBuild) {
+  it("prints a failing check's output exactly as the check wrote it", (testContext) => {
+    const failingCheck = `run_check "a failing check" sh -c 'printf "%s\\n" "$0"; exit 1' '${OUTPUT_WITH_BACKSLASHES}'\ngate_summary`
+    const { gateRun } = runGate(testContext, bashBuild, failingCheck)
+    assert.equal(gateRun.status, 1, gateRun.stderr)
+    assert.match(gateRun.stdout, /^--- a failing check ---$/m)
+    assert.ok(gateRun.stdout.includes(`${OUTPUT_WITH_BACKSLASHES}\n`), gateRun.stdout)
+  })
+}
+
+BASH_BUILDS.forEach((bashBuild) => describe(`the failure summary under ${bashBuild}`, () => describeFailureSummary(bashBuild)))

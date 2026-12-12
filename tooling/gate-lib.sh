@@ -44,7 +44,7 @@ run_check() {
     else
         echo "FAIL"
         B3D_FAIL=$((B3D_FAIL + 1))
-        B3D_FAILURES="$B3D_FAILURES\n--- $label ---\n$(cat "$B3D_CHECK_OUT")\n"
+        B3D_FAILURES="$B3D_FAILURES"$'\n'"--- $label ---"$'\n'"$(cat "$B3D_CHECK_OUT")"$'\n'
     fi
 }
 
@@ -59,7 +59,7 @@ gate_summary() {
         return 0
     fi
     echo "Failures: $B3D_FAIL / $((B3D_PASS + B3D_FAIL))"
-    printf "%b\n" "$B3D_FAILURES"
+    printf "%s\n" "$B3D_FAILURES"
     return 1
 }
 
