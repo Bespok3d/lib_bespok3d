@@ -31,23 +31,31 @@ from .missing_setting import MISSING_SETTING_CODE, missing_setting_batch_reason
 from .runas import (
     ROOT_RUNAS_CLASS,
     RUNAS_CLASSES,
+    RUNAS_FLAG_PREFIX,
     RUNAS_WHEN_UNDECLARED,
     declared_runas,
+    declared_runas_classes,
     declares_root,
     is_runas_class,
+    runas_flag,
     unknown_runas_declarations,
+    unmapped_runas_classes,
 )
 
 __all__ = [
     "MISSING_SETTING_CODE",
     "ROOT_RUNAS_CLASS",
     "RUNAS_CLASSES",
+    "RUNAS_FLAG_PREFIX",
     "RUNAS_WHEN_UNDECLARED",
     "declared_runas",
+    "declared_runas_classes",
     "declares_root",
     "is_runas_class",
     "missing_setting_batch_reason",
+    "runas_flag",
     "unknown_runas_declarations",
+    "unmapped_runas_classes",
 ]
 
 __version__ = "0.0.0"

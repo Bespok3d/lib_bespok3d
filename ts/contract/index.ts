@@ -66,4 +66,8 @@ export {
   isRunasClass,
   unknownRunasDeclarations,
   declaresRoot,
+  declaredRunasClasses,
+  RUNAS_FLAG_PREFIX,
+  runasFlag,
+  unmappedRunasClasses,
 } from './runas.js'

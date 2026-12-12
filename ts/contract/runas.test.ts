@@ -2,7 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, it, expect } from 'vitest'
 import vectors from '../../vectors/runas/services.json'
-import { RUNAS_CLASSES, RUNAS_WHEN_UNDECLARED, declaresRoot, unknownRunasDeclarations } from './index.js'
+import printerVectors from '../../vectors/runas/printers.json'
+import {
+  RUNAS_CLASSES,
+  RUNAS_FLAG_PREFIX,
+  RUNAS_WHEN_UNDECLARED,
+  declaredRunasClasses,
+  declaresRoot,
+  unknownRunasDeclarations,
+  unmappedRunasClasses,
+} from './index.js'
 
 describe('runas classes', () => {
   it('lists the classes the shared vectors list', () => {
@@ -19,5 +28,19 @@ describe('runas classes', () => {
 
   it.each(vectors.cases)('reports the runas of $label that names no class', ({ services, unknown }) => {
     expect(unknownRunasDeclarations(services)).toEqual(unknown)
+  })
+
+  it.each(vectors.cases)('lists the classes $label runs as', ({ services, classes }) => {
+    expect(declaredRunasClasses(services)).toEqual(classes)
+  })
+})
+
+describe('runas on a printer', () => {
+  it('builds the flag the shared vectors name', () => {
+    expect(RUNAS_FLAG_PREFIX).toBe(printerVectors.flag_prefix)
+  })
+
+  it.each(printerVectors.cases)('reports what is unmapped when $label', ({ classes, flags, unmapped }) => {
+    expect(unmappedRunasClasses(classes, flags)).toEqual(unmapped)
   })
 })

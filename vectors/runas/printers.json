@@ -1,0 +1,11 @@
+{
+  "flag_prefix": "runas:",
+  "cases": [
+    { "label": "root needs no flag", "classes": ["root"], "flags": [], "unmapped": [] },
+    { "label": "a class the printer maps", "classes": ["klipper"], "flags": ["managed-service", "runas:klipper"], "unmapped": [] },
+    { "label": "a class the printer does not map", "classes": ["klipper", "web"], "flags": ["runas:klipper"], "unmapped": ["web"] },
+    { "label": "a printer with no runas flags maps only root", "classes": ["root", "nobody"], "flags": [], "unmapped": ["nobody"] },
+    { "label": "a flag names the class exactly", "classes": ["web"], "flags": ["web", "runas:Web"], "unmapped": ["web"] },
+    { "label": "a class listed twice is reported once", "classes": ["guest", "guest"], "flags": [], "unmapped": ["guest"] }
+  ]
+}

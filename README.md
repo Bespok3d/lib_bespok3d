@@ -27,7 +27,7 @@ lib_bespok3d/
       boundary.ts         shapes crossing the app main<->renderer boundary
       version.ts          the one version comparator (runtime, not a type)
       missing-setting.ts  the missing-setting refusal: its code and the batch reason (runtime)
-      runas.ts            the classes a plugin service may run as, and whether a plugin asks for root (runtime)
+      runas.ts            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps (runtime)
       contract.test.ts    compile-time shape pins + a runnable vitest
     adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
       index.ts            barrel: the public adapter SDK surface
@@ -45,7 +45,7 @@ lib_bespok3d/
     conftest.py           pytest setup for the Python tests
     bespok3d_contract/    the contract's Python half
       missing_setting.py  the missing-setting refusal: its code and the batch reason the daemon writes
-      runas.py            the classes a plugin service may run as, and whether a plugin asks for root
+      runas.py            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
       engine.py           matcher and applier with confidence scores (port of the app's TS engine)
       _diff.py            unified diff text into hunks
@@ -71,7 +71,7 @@ lib_bespok3d/
   pinned-sources.json     the plugin repos holding patches, at the commits the parity proof checks
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
-  vectors/runas/          the runas classes, the class when none is named, and plugins that do or do not ask for root
+  vectors/runas/          the runas classes, the class when none is named, plugins that do or do not ask for root, and printer flags
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
@@ -99,8 +99,8 @@ something else on the next is how a compatibility floor stops holding. `contract
 is runtime code for the same reason across the wire: the daemon writes the missing-setting reason with
 the Python half, the app reads it with this one, and the shared cases in `vectors/missing-setting/`
 fail either half that drifts. `contract/runas.ts` is runtime code too: the classes a plugin service
-may run as and the rule that a service naming none runs as root, held to the Python half by the
-shared cases in `vectors/runas/`.
+may run as, the rule that a service naming none runs as root, and the flag a printer advertises
+for each class it maps, held to the Python half by the shared cases in `vectors/runas/`.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle

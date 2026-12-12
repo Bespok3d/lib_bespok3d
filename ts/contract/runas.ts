@@ -34,14 +34,47 @@ export function isRunasClass(declared: unknown): declared is RunasClass {
   return RUNAS_CLASSES.some((runasClass) => runasClass === declared)
 }
 
+// What each declared service runs as, in order, with the undeclared default filled in.
+function declaredRunasValues(services: readonly unknown[]): unknown[] {
+  return services.filter(isDeclaredService).map(declaredRunas)
+}
+
 // Every `runas` value among the services that names no class, in order, as written.
 export function unknownRunasDeclarations(services: readonly unknown[]): unknown[] {
-  return services.filter(isDeclaredService).map(declaredRunas).filter((declared) => !isRunasClass(declared))
+  return declaredRunasValues(services).filter((declared) => !isRunasClass(declared))
 }
 
 // True when at least one service asks for the root class: the permission the store shows before
 // install. It reads the manifest only. A printer whose Klipper user is root runs a `klipper` service
 // as root too, and it holds only once `unknownRunasDeclarations` found nothing.
 export function declaresRoot(services: readonly unknown[]): boolean {
-  return services.filter(isDeclaredService).some((service) => declaredRunas(service) === ROOT_RUNAS_CLASS)
+  return declaredRunasValues(services).includes(ROOT_RUNAS_CLASS)
+}
+
+// The classes this plugin's services run as, each once, in the order first declared, with the
+// undeclared default filled in. A value that names no class is left out: `unknownRunasDeclarations`
+// reports it, and the builder refuses such a plugin before it stamps this list on the catalog entry,
+// so a printer can be weighed against a plugin before the package is downloaded.
+export function declaredRunasClasses(services: readonly unknown[]): RunasClass[] {
+  return [...new Set(declaredRunasValues(services).filter(isRunasClass))]
+}
+
+// A printer's jinni advertises one capability flag per class it maps to a user there. The daemon
+// builds the same flag to refuse a plugin at install.
+export const RUNAS_FLAG_PREFIX = 'runas:'
+
+export function runasFlag(runasClass: string): string {
+  return `${RUNAS_FLAG_PREFIX}${runasClass}`
+}
+
+function printerMapsRunas(runasClass: string, printerFlags: readonly string[]): boolean {
+  return runasClass === ROOT_RUNAS_CLASS || printerFlags.includes(runasFlag(runasClass))
+}
+
+// The classes, as `declaredRunasClasses` lists them, that a printer with these capability flags
+// cannot run a service as, each once. Root runs on every printer and needs no flag.
+export function unmappedRunasClasses(runasClasses: readonly string[], printerFlags: readonly string[]): string[] {
+  const unmapped = runasClasses.filter((runasClass) => !printerMapsRunas(runasClass, printerFlags))
+
+  return [...new Set(unmapped)]
 }

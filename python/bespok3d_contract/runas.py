@@ -9,7 +9,7 @@ existed keeps working. The TypeScript half (``@bespok3d/contract``) holds the sa
 the shared vectors in ``vectors/runas/`` hold both halves to them.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 
 RUNAS_CLASSES = ("root", "klipper", "default", "web", "service", "unprivileged", "guest", "nobody")
 
@@ -36,10 +36,14 @@ def _declared_services(entries: Sequence[object]) -> list[Mapping[str, object]]:
     return [entry for entry in entries if isinstance(entry, Mapping)]
 
 
+def _declared_runas_values(services: Sequence[object]) -> list[object]:
+    """What each declared service runs as, in order, with the undeclared default filled in."""
+    return [declared_runas(service) for service in _declared_services(services)]
+
+
 def unknown_runas_declarations(services: Sequence[object]) -> list[object]:
     """Every ``runas`` value among the services that names no class, in order, as written."""
-    declared = map(declared_runas, _declared_services(services))
-    return [runas for runas in declared if not is_runas_class(runas)]
+    return [runas for runas in _declared_runas_values(services) if not is_runas_class(runas)]
 
 
 def declares_root(services: Sequence[object]) -> bool:
@@ -47,6 +51,40 @@ def declares_root(services: Sequence[object]) -> bool:
 
     It reads the manifest only. A printer whose Klipper user is root runs a ``klipper`` service as
     root too, and it holds only once ``unknown_runas_declarations`` found nothing."""
-    return any(
-        declared_runas(service) == ROOT_RUNAS_CLASS for service in _declared_services(services)
+    return ROOT_RUNAS_CLASS in _declared_runas_values(services)
+
+
+def declared_runas_classes(services: Sequence[object]) -> list[str]:
+    """The classes this plugin's services run as, each once, in the order first declared.
+
+    The undeclared default is filled in; a value naming no class is left out, for
+    ``unknown_runas_declarations`` to report, and the builder refuses such a plugin before it stamps
+    this list on the catalog entry, so a printer can be weighed against a plugin before the package
+    is downloaded."""
+    declared = _declared_runas_values(services)
+    return list(dict.fromkeys(str(runas) for runas in declared if is_runas_class(runas)))
+
+
+# A printer's jinni advertises one capability flag per class it maps to a user there. The daemon
+# builds the same flag to refuse a plugin at install.
+RUNAS_FLAG_PREFIX = "runas:"
+
+
+def runas_flag(runas_class: str) -> str:
+    return f"{RUNAS_FLAG_PREFIX}{runas_class}"
+
+
+def _printer_maps_runas(runas_class: str, printer_flags: Collection[str]) -> bool:
+    return runas_class == ROOT_RUNAS_CLASS or runas_flag(runas_class) in printer_flags
+
+
+def unmapped_runas_classes(
+    runas_classes: Sequence[str], printer_flags: Collection[str]
+) -> list[str]:
+    """The classes, as ``declared_runas_classes`` lists them, that a printer with these capability
+    flags cannot run a service as, each once. Root runs on every printer and needs no flag."""
+    unmapped = (
+        runas_class for runas_class in runas_classes
+        if not _printer_maps_runas(runas_class, printer_flags)
     )
+    return list(dict.fromkeys(unmapped))

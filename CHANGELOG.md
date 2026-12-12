@@ -32,6 +32,9 @@
   users. A service that says nothing runs as root, as before. The list of kinds and the rule for
   "this plugin asks for root" now live here once, for the builder and the app, and for the daemon
   once it moves to this version.
+- The kinds of user a plugin runs as, and whether a printer offers each of them, now live here too.
+  The builder can write that list into the plugin list, so the app can refuse a plugin a printer
+  cannot run before it downloads it.
 
 ## 0.1.7
 
