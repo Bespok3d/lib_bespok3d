@@ -35,6 +35,10 @@
 - The kinds of user a plugin runs as, and whether a printer offers each of them, now live here too.
   The builder can write that list into the plugin list, so the app can refuse a plugin a printer
   cannot run before it downloads it.
+- Whether root runs anything a plugin ships now lives here too: a service with no user, a kernel
+  module, a start or stop command, a boot script, a file in a system folder such as a udev rule, or a
+  program on root's own path. The store can show the root permission for each of them, not only for
+  root services.
 
 ## 0.1.7
 

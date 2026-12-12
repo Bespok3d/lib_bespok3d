@@ -28,6 +28,7 @@ codegen that makes this the single generated source.
 """
 
 from .missing_setting import MISSING_SETTING_CODE, missing_setting_batch_reason
+from .root_runs import root_runs_plugin_files
 from .runas import (
     ROOT_RUNAS_CLASS,
     RUNAS_CLASSES,
@@ -53,6 +54,7 @@ __all__ = [
     "declares_root",
     "is_runas_class",
     "missing_setting_batch_reason",
+    "root_runs_plugin_files",
     "runas_flag",
     "unknown_runas_declarations",
     "unmapped_runas_classes",

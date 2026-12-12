@@ -4,6 +4,7 @@
 // from the sandbox is untrusted client output, so the app parses it with these guards and drops
 // anything malformed.
 import type { AdapterStepContext, AdapterStepInfo } from './api.js'
+import { isJsonRecord, type JsonRecord } from '../contract/json-record.js'
 
 // The window message the sandbox preload uses to hand the port to the page.
 export const PORT_HANDOFF_MESSAGE = 'adapter-sandbox:port'
@@ -44,12 +45,6 @@ export type CallResultMessage =
 
 export type HostMessage = RunStepMessage | CallResultMessage
 
-type MessageFields = Readonly<Record<string, unknown>>
-
-function isMessageFields(data: unknown): data is MessageFields {
-  return typeof data === 'object' && data !== null && !Array.isArray(data)
-}
-
 function isSequenceNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
@@ -63,7 +58,7 @@ function isStepText(value: unknown): value is string {
 }
 
 function isStepInfo(value: unknown): value is AdapterStepInfo {
-  if (!isMessageFields(value)) return false
+  if (!isJsonRecord(value)) return false
 
   return isStepText(value.id) && isStepText(value.label) && typeof value.detail === 'string' && value.detail.length <= STEP_TEXT_MAX_LENGTH
 }
@@ -82,20 +77,20 @@ function isSdkMethod(value: unknown): value is SdkMethod {
   return SDK_METHODS.some((method) => method === value)
 }
 
-function parseHello(fields: MessageFields): HelloMessage | null {
+function parseHello(fields: JsonRecord): HelloMessage | null {
   if (!isStepList(fields.steps)) return null
   const steps = fields.steps.map(({ id, label, detail }) => ({ id, label, detail }))
 
   return { kind: 'hello', sdkVersion: fields.sdkVersion, steps }
 }
 
-function parseCall(fields: MessageFields): CallMessage | null {
+function parseCall(fields: JsonRecord): CallMessage | null {
   if (!isSequenceNumber(fields.callId) || !isSdkMethod(fields.method) || !Array.isArray(fields.args)) return null
 
   return { kind: 'call', callId: fields.callId, method: fields.method, args: fields.args }
 }
 
-function parseStepEnd(fields: MessageFields): StepDoneMessage | StepFailedMessage | null {
+function parseStepEnd(fields: JsonRecord): StepDoneMessage | StepFailedMessage | null {
   if (!isSequenceNumber(fields.runId)) return null
   if (fields.kind === 'step-done') return { kind: 'step-done', runId: fields.runId, patch: fields.patch }
   if (typeof fields.error !== 'string') return null
@@ -103,13 +98,13 @@ function parseStepEnd(fields: MessageFields): StepDoneMessage | StepFailedMessag
   return { kind: 'step-failed', runId: fields.runId, error: fields.error }
 }
 
-function parseSandboxReport(fields: MessageFields): SandboxReportMessage | null {
+function parseSandboxReport(fields: JsonRecord): SandboxReportMessage | null {
   if (typeof fields.sandboxed !== 'boolean') return null
 
   return { kind: 'sandbox-report', sandboxed: fields.sandboxed }
 }
 
-const SANDBOX_MESSAGE_PARSERS: Record<SandboxMessage['kind'], (fields: MessageFields) => SandboxMessage | null> = {
+const SANDBOX_MESSAGE_PARSERS: Record<SandboxMessage['kind'], (fields: JsonRecord) => SandboxMessage | null> = {
   'sandbox-report': parseSandboxReport,
   hello: parseHello,
   call: parseCall,
@@ -118,13 +113,13 @@ const SANDBOX_MESSAGE_PARSERS: Record<SandboxMessage['kind'], (fields: MessageFi
 }
 
 export function parseSandboxMessage(data: unknown): SandboxMessage | null {
-  if (!isMessageFields(data) || typeof data.kind !== 'string') return null
+  if (!isJsonRecord(data) || typeof data.kind !== 'string') return null
   if (!Object.hasOwn(SANDBOX_MESSAGE_PARSERS, data.kind)) return null
 
   return SANDBOX_MESSAGE_PARSERS[data.kind as SandboxMessage['kind']](data)
 }
 
-function parseCallResult(fields: MessageFields): CallResultMessage | null {
+function parseCallResult(fields: JsonRecord): CallResultMessage | null {
   if (!isSequenceNumber(fields.callId)) return null
   if (fields.ok === true) return { kind: 'call-result', callId: fields.callId, ok: true, value: fields.value }
   if (typeof fields.error !== 'string') return null
@@ -132,14 +127,14 @@ function parseCallResult(fields: MessageFields): CallResultMessage | null {
   return { kind: 'call-result', callId: fields.callId, ok: false, error: fields.error }
 }
 
-function parseRunStep(fields: MessageFields): RunStepMessage | null {
-  if (!isSequenceNumber(fields.runId) || typeof fields.stepId !== 'string' || !isMessageFields(fields.ctx)) return null
+function parseRunStep(fields: JsonRecord): RunStepMessage | null {
+  if (!isSequenceNumber(fields.runId) || typeof fields.stepId !== 'string' || !isJsonRecord(fields.ctx)) return null
 
   return { kind: 'run-step', runId: fields.runId, stepId: fields.stepId, ctx: fields.ctx as unknown as AdapterStepContext }
 }
 
 export function parseHostMessage(data: unknown): HostMessage | null {
-  if (!isMessageFields(data)) return null
+  if (!isJsonRecord(data)) return null
   if (data.kind === 'call-result') return parseCallResult(data)
   if (data.kind === 'run-step') return parseRunStep(data)
 

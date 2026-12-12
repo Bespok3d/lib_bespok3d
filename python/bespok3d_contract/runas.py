@@ -11,6 +11,8 @@ the shared vectors in ``vectors/runas/`` hold both halves to them.
 
 from collections.abc import Collection, Mapping, Sequence
 
+from .json_record import records_in
+
 RUNAS_CLASSES = ("root", "klipper", "default", "web", "service", "unprivileged", "guest", "nobody")
 
 ROOT_RUNAS_CLASS = "root"
@@ -30,15 +32,9 @@ def is_runas_class(declared: object) -> bool:
     return isinstance(declared, str) and declared in RUNAS_CLASSES
 
 
-def _declared_services(entries: Sequence[object]) -> list[Mapping[str, object]]:
-    """An entry of ``install.service`` that is not a mapping declares no service, as the daemon
-    reads it."""
-    return [entry for entry in entries if isinstance(entry, Mapping)]
-
-
 def _declared_runas_values(services: Sequence[object]) -> list[object]:
     """What each declared service runs as, in order, with the undeclared default filled in."""
-    return [declared_runas(service) for service in _declared_services(services)]
+    return [declared_runas(service) for service in records_in(services)]
 
 
 def unknown_runas_declarations(services: Sequence[object]) -> list[object]:

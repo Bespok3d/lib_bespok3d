@@ -6,6 +6,7 @@
 // root, so a plugin written before the field existed keeps working. The Python half
 // (`bespok3d_contract.runas`) holds the same list and rules, and the shared vectors in `vectors/runas/`
 // hold both halves to them.
+import { isJsonRecord } from './json-record.js'
 
 export const RUNAS_CLASSES = ['root', 'klipper', 'default', 'web', 'service', 'unprivileged', 'guest', 'nobody'] as const
 
@@ -17,11 +18,6 @@ export const RUNAS_WHEN_UNDECLARED: RunasClass = ROOT_RUNAS_CLASS
 
 export interface DeclaredService {
   readonly runas?: unknown
-}
-
-// An entry of `install.service` that is not an object declares no service, as the daemon reads it.
-function isDeclaredService(entry: unknown): entry is DeclaredService {
-  return typeof entry === 'object' && entry !== null && !Array.isArray(entry)
 }
 
 // What a service declared, with the undeclared default filled in. Not checked: a value that names no
@@ -36,7 +32,7 @@ export function isRunasClass(declared: unknown): declared is RunasClass {
 
 // What each declared service runs as, in order, with the undeclared default filled in.
 function declaredRunasValues(services: readonly unknown[]): unknown[] {
-  return services.filter(isDeclaredService).map(declaredRunas)
+  return services.filter(isJsonRecord).map(declaredRunas)
 }
 
 // Every `runas` value among the services that names no class, in order, as written.

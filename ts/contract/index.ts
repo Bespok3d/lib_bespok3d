@@ -71,3 +71,5 @@ export {
   runasFlag,
   unmappedRunasClasses,
 } from './runas.js'
+
+export { rootRunsPluginFiles } from './root-runs.js'

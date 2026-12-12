@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {"label": "a plugin with no install section", "manifest": {"name": "theme"}, "root_runs": false},
+    {"label": "an install that is not an object", "manifest": {"install": "files"}, "root_runs": false},
+    {"label": "services that all name a user", "manifest": {"install": {"service": [{"name": "agent", "runas": "klipper"}]}}, "root_runs": false},
+    {"label": "a service with no runas", "manifest": {"install": {"service": [{"name": "agent"}]}}, "root_runs": true},
+    {"label": "a service that names root", "manifest": {"install": {"service": [{"name": "agent", "runas": "root"}]}}, "root_runs": true},
+    {"label": "a kernel module", "manifest": {"install": {"kmodule": "tun.ko"}}, "root_runs": true},
+    {"label": "an empty kernel module", "manifest": {"install": {"kmodule": ""}}, "root_runs": false},
+    {"label": "an older start command", "manifest": {"install": {"start": ["start.sh"]}}, "root_runs": true},
+    {"label": "an empty start list", "manifest": {"install": {"start": []}}, "root_runs": false},
+    {"label": "an older stop command", "manifest": {"stop": "stop.sh"}, "root_runs": true},
+    {"label": "a null stop command", "manifest": {"stop": null}, "root_runs": false},
+    {"label": "a link into init.d", "manifest": {"install": {"symlinks": [{"from": "S50agent", "to": "/etc/init.d/S50agent"}]}}, "root_runs": true},
+    {"label": "a link whose name only contains init.d", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava/init.d.bak/x"}]}}, "root_runs": false},
+    {"label": "a link with no target", "manifest": {"install": {"symlinks": [{"from": "x"}]}}, "root_runs": false},
+    {"label": "a system program", "manifest": {"install": {"place": [{"from": "bin/tool", "class": "system-bin"}]}}, "root_runs": true},
+    {"label": "a Klipper config file", "manifest": {"install": {"place": [{"from": "agent.cfg", "class": "klipper-config"}]}}, "root_runs": false},
+    {"label": "entries that are not objects", "manifest": {"install": {"symlinks": ["init.d"], "place": ["system-bin"]}}, "root_runs": false},
+    {"label": "a udev rule", "manifest": {"install": {"symlinks": [{"from": "files/99.rules", "to": "/etc/udev/rules.d/99.rules"}]}}, "root_runs": true},
+    {"label": "a program on root's path", "manifest": {"install": {"symlinks": [{"from": "bin/tool", "to": "/usr/bin/tool"}]}}, "root_runs": true},
+    {"label": "a cron table", "manifest": {"install": {"symlinks": [{"from": "files/tab", "to": "/var/spool/cron/crontabs/root"}]}}, "root_runs": true},
+    {"label": "a system folder written with doubled slashes", "manifest": {"install": {"symlinks": [{"from": "x", "to": "//etc/./profile.d/x.sh"}]}}, "root_runs": true},
+    {"label": "a link into the plugin tree", "manifest": {"install": {"symlinks": [{"from": "bin", "to": "$BESPOK3D/usr/local/plugins/x/bin"}]}}, "root_runs": false},
+    {"label": "a web folder in the user's home", "manifest": {"install": {"symlinks": [{"from": "dist", "to": "/home/lava/fluidd"}]}}, "root_runs": false},
+    {"label": "a folder whose name only starts like a system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/etcetera/x"}]}}, "root_runs": false},
+    {"label": "a system program in one variant", "manifest": {"install": {"place": [{"name": "tool", "class": "bin", "variants": [{"when": {"arch": "aarch64"}, "src": "bin/tool", "class": "system-bin"}]}]}}, "root_runs": true}
+  ]
+}

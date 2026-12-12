@@ -28,6 +28,8 @@ lib_bespok3d/
       version.ts          the one version comparator (runtime, not a type)
       missing-setting.ts  the missing-setting refusal: its code and the batch reason (runtime)
       runas.ts            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps (runtime)
+      root-runs.ts        whether root runs anything a plugin ships: a service, a kernel module, a boot script, a file in a system folder (runtime)
+      json-record.ts      the guard for a JSON object read from the outside (runtime)
       contract.test.ts    compile-time shape pins + a runnable vitest
     adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
       index.ts            barrel: the public adapter SDK surface
@@ -46,6 +48,8 @@ lib_bespok3d/
     bespok3d_contract/    the contract's Python half
       missing_setting.py  the missing-setting refusal: its code and the batch reason the daemon writes
       runas.py            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps
+      root_runs.py        whether root runs anything a plugin ships: a service, a kernel module, a boot script, a file in a system folder
+      json_record.py      the entries of a JSON list that are objects
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
       engine.py           matcher and applier with confidence scores (port of the app's TS engine)
       _diff.py            unified diff text into hunks
@@ -67,11 +71,12 @@ lib_bespok3d/
       test_patch_parity.py  every plugin patch: apply_strict and GNU patch leave the same bytes
       test_missing_setting.py the missing-setting reason against its shared cases
       test_runas.py       the runas classes and rules against their shared cases
+      test_root_runs.py   the root-run rule against its shared cases
   scripts/                this repo's gate, and the plugin repos laid out at their pins for the parity proof
   pinned-sources.json     the plugin repos holding patches, at the commits the parity proof checks
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
-  vectors/runas/          the runas classes, the class when none is named, plugins that do or do not ask for root, and printer flags
+  vectors/runas/          the runas classes, the class when none is named, plugins that do or do not ask for root, printer flags, and what root runs
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
@@ -101,6 +106,10 @@ the Python half, the app reads it with this one, and the shared cases in `vector
 fail either half that drifts. `contract/runas.ts` is runtime code too: the classes a plugin service
 may run as, the rule that a service naming none runs as root, and the flag a printer advertises
 for each class it maps, held to the Python half by the shared cases in `vectors/runas/`.
+`contract/root-runs.ts` widens that to everything root runs from a plugin: a root service, a
+kernel module, the older start and stop commands, a boot script, a link into a system folder (a udev
+rule, a program on root's path, a cron table) and a `system-bin` program in any variant. It reads the
+link target as the manifest writes it; a target built from a setting is checked by the daemon only.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle
