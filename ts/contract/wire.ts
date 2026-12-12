@@ -4,7 +4,8 @@
 // collected here in @bespok3d/contract (the SDK's shared layer, ADR-0038). The daemon mirrors these
 // as FastAPI Pydantic models (daemon api/schemas/*.py); a golden-fixture round-trip test pins the two
 // halves so a field added on one side without the other fails a test rather than drifting silently
-// (the app-side test daemon-client/contract.test.ts, the daemon-side test_contract_fixture.py).
+// (the fixture fixtures/daemon-contract.json, checked here by contract/daemon-fixture.test.ts and by the
+// daemon-side test_contract_fixture.py).
 //
 // NAMING NOTE (deferred reconciliation): the daemon wire is snake_case Pydantic; some shapes here are
 // the app's post-parse projection (camelCase, e.g. InstallLog.pluginId, built by client.ts toInstallLog)

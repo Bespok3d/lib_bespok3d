@@ -16,12 +16,20 @@ at the top of the repo's `scripts/check.sh`:
 
 ```sh
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path 2> /dev/null)}"
+B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path || true)}"
+if [ ! -f "$B3D_TOOLING/gate-lib.sh" ]; then
+    echo "The shared gate helpers (@bespok3d/tooling) are missing or out of date. Run: npm ci" >&2
+    exit 1
+fi
 . "$B3D_TOOLING/gate-lib.sh"
 ```
 
 That is the only line that knows where the tooling is. Override `B3D_TOOLING` in the environment to
 point a gate somewhere else.
+
+`b3d-tooling-path` prints nothing and exits 1 when the copy in `node_modules` is not the version
+`package.json` pins, and says which two versions differ. So a gate never runs old checks after a pull
+moved the pin: it stops and asks for `npm ci`.
 
 ## What `gate-lib.sh` gives you
 

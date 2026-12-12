@@ -7,10 +7,13 @@ daemon's FastAPI Pydantic models (daemon ``api/schemas/*.py``) remain the wire s
 the loop that keeps them from drifting against the TypeScript ``@bespok3d/contract`` is a
 golden-fixture round-trip test, NOT a shared import:
 
-    daemon Pydantic models
-      -> daemon emits ``daemon/tests/api/contract_fixture.json``  (test_contract_fixture.py)
-      -> app copies it as the committed golden fixture, deep-equal-pinned to the daemon's
-      -> app ``satisfies`` it against ``@bespok3d/contract``     (daemon-client/contract.test.ts)
+    the golden fixture lives in this repo at ``ts/fixtures/daemon-contract.json`` and ships only in
+    the npm package, as ``@bespok3d/contract/fixtures/daemon-contract.json`` (not in this wheel), so
+    the daemon installs that npm package for its test
+      -> the daemon rebuilds it from its Pydantic models and asserts it equals the shipped one
+         (daemon ``tests/api/test_contract_fixture.py``)
+      -> this repo ``satisfies`` it against the TypeScript wire types
+         (``ts/contract/daemon-fixture.test.ts``)
 
 So a field changed on either side fails a test. The TS and Python wire shapes also use different
 naming conventions today (camelCase app projection vs snake_case Pydantic); reconciling them onto
