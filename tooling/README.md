@@ -1,9 +1,9 @@
 # Shared gate tooling
 
 Every repo in the workspace gates itself: `cd <repo> && ./scripts/check.sh`, green from its own root,
-with no reach into a sibling. Two things would otherwise have to be copied into all of them: the
-detectors that enforce project-wide rules, and the plumbing every gate needs (a pass/fail reporter and
-a Python 3.11 toolchain). They live here once.
+with no reach into a sibling. Three things would otherwise have to be copied into all of them: the
+detectors that enforce project-wide rules, the plumbing every gate needs (a pass/fail reporter and
+a Python 3.11 toolchain), and the shared TypeScript lint rules. They live here once.
 
 This directory is not part of the `lib_bespok3d` library. Nothing here imports from
 `ts/` or `python/`, and nothing there imports from here. It ships as the npm package
@@ -95,6 +95,27 @@ is a near miss on our account name rather than a different account. Built copies
 vendored ones under `node_modules/` are skipped, an ssh origin and an https manifest compare equal,
 and a checkout with no origin at all is reported and passed because there is nothing on disk to
 compare against.
+
+## The shared lint rules
+
+**`eslint-functional-core.mjs`** holds the functional-core rules every TypeScript codebase lints by:
+no `let`, no imperative loops, function declarations, nesting held to two levels, functions held to
+40 lines. It is plain rule data with no imports, so the repo brings its own `eslint` and
+`typescript-eslint` and spreads the rules into the block that covers its TypeScript files (`*.tsx`
+too, where it has them; a looser `*.tsx` length cap goes in a later block, so it wins):
+
+```js
+import { functionalCoreRules } from '@bespok3d/tooling/eslint-functional-core.mjs'
+
+export default tseslint.config(js.configs.recommended, tseslint.configs.recommended, {
+  files: ['**/*.ts'],
+  rules: { ...functionalCoreRules },
+})
+```
+
+The app and every adapter client import this one copy, so an adapter lints by the same rules the app
+does. The import resolves from the folder of the `eslint.config.mjs`, so `@bespok3d/tooling` must be
+installed there or in a folder above it.
 
 ## The issue-form gate
 

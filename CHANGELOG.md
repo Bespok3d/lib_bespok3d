@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.4 (not released yet)
+## 0.1.5 (not released yet)
+
+- An adapter's description can now be checked before it ships. The adapter SDK carries the
+  manifest rules the app checks when it loads an adapter, so the adapters repo refuses a broken
+  adapter description in its pull request instead of the app refusing it on a user's computer.
+- The tooling package now ships the functional-core lint rules, so the app and every adapter lint
+  by one copy instead of each keeping its own.
+
+## 0.1.4
 
 - A repo's checks now stop and ask for `npm ci` when the shared gate tools in `node_modules` are not
   the version the repo asks for. Before, a pull that moved the version kept running the old checks on

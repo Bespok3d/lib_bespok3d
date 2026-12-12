@@ -9,7 +9,7 @@ It has two entry points:
 | Import                           | What it holds                                                                 |
 | -------------------------------- | ----------------------------------------------------------------------------- |
 | `@bespok3d/contract`             | the app and daemon message shapes, the shared key types, the version comparer |
-| `@bespok3d/contract/adapter-sdk` | what an adapter client sees from its sandbox, and the runner that serves it   |
+| `@bespok3d/contract/adapter-sdk` | what an adapter client sees from its sandbox, the runner that serves it, and the manifest check an adapter must pass |
 
 It also ships `@bespok3d/contract/fixtures/daemon-contract.json`: a sample of every daemon reply the
 app reads. The daemon's tests check that its replies still look like it, and this package's tests
