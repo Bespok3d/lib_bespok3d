@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5 (not released yet)
+## 0.1.5
 
 - An adapter's description can now be checked before it ships. The adapter SDK carries the
   manifest rules the app checks when it loads an adapter, so the adapters repo refuses a broken
