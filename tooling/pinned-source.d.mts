@@ -8,5 +8,7 @@ export interface PinnedSource {
 
 export function pinnedSource(pinsFile: string, name: string, remoteBase?: string): PinnedSource
 export function readPinnedFile(source: PinnedSource, filePath: string): string
+export function listPinnedFiles(source: PinnedSource): string[]
+export function writePinnedTree(source: PinnedSource, treeDir: string): void
 export function extractPinnedTree(source: PinnedSource): string
 export function removePinnedTree(treeDir: string): void

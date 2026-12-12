@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { extractPinnedTree, pinnedSource, readPinnedFile, removePinnedTree } from './pinned-source.mjs'
+import { extractPinnedTree, listPinnedFiles, pinnedSource, readPinnedFile, removePinnedTree, writePinnedTree } from './pinned-source.mjs'
 
 const PINNED_SOURCE_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'pinned-source.mjs')
 const REPOSITORY = 'Bespok3d/daemon'
@@ -163,6 +163,24 @@ describe('readPinnedFile', () => {
   })
 })
 
+describe('listPinnedFiles', () => {
+  it('lists the files the pinned commit tracks, not the clone\'s edits or bakes', (testContext) => {
+    const source = bakedPluginClone(makeSandbox(testContext))
+    writeRepoFile(source.cloneDir, 'zerotier/doc/untracked.md', 'not committed\n')
+    assert.deepEqual(listPinnedFiles(source), ['.gitignore', 'zerotier/manifest.json'])
+  })
+
+  it('lists a file whose name git would quote, as its plain name', (testContext) => {
+    const sandboxDir = makeSandbox(testContext)
+    const repoDir = join(sandboxDir, 'networking')
+    mkdirSync(repoDir)
+    git(repoDir, ['init', '-q'])
+    writeRepoFile(repoDir, 'zerotier/doc/café.md', 'committed\n')
+    const commit = commitAll(repoDir, 'pinned')
+    assert.deepEqual(listPinnedFiles({ repository: 'Bespok3d/networking', commit, cloneDir: repoDir }), ['zerotier/doc/café.md'])
+  })
+})
+
 describe('b3d-pinned-source', () => {
   it('prints the clone path of the named pin', (testContext) => {
     const sandboxDir = makeSandbox(testContext)
@@ -226,5 +244,17 @@ describe('extractPinnedTree', () => {
 
   it('copies no ignored file outside a plugin\'s files folder', (testContext) => {
     assert.equal(existsSync(join(extractedTree(testContext), 'node_modules')), false)
+  })
+})
+
+describe('writePinnedTree', () => {
+  it('writes the committed tree at the pin and none of the clone\'s bakes or edits', (testContext) => {
+    const sandboxDir = makeSandbox(testContext)
+    const source = bakedPluginClone(sandboxDir)
+    const treeDir = join(sandboxDir, 'committed')
+    mkdirSync(treeDir)
+    writePinnedTree(source, treeDir)
+    assert.equal(readFileSync(join(treeDir, 'zerotier/manifest.json'), 'utf8'), '{"version":"0.1.0"}\n')
+    assert.equal(existsSync(join(treeDir, 'zerotier/files')), false)
   })
 })

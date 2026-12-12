@@ -113,6 +113,12 @@ export function readPinnedFile(source, filePath) {
   return gitOutput(['-C', source.cloneDir, 'show', `${source.commit}:${filePath}`])
 }
 
+export function listPinnedFiles(source) {
+  return gitOutput(['-C', source.cloneDir, 'ls-tree', '-r', '--name-only', '-z', source.commit])
+    .split('\0')
+    .filter((relativePath) => relativePath !== '')
+}
+
 function bakedPayloadPaths(cloneDir) {
   return gitOutput(['-C', cloneDir, 'ls-files', '-z', '--others', '--', BAKED_PAYLOAD_PATHSPEC])
     .split('\0')
@@ -123,7 +129,8 @@ function overlayBakedPayloads(cloneDir, treeDir) {
   bakedPayloadPaths(cloneDir).forEach((relativePath) => cpSync(join(cloneDir, relativePath), join(treeDir, relativePath)))
 }
 
-function unpackPinnedCommit(source, treeDir) {
+// The committed tree at the pin alone, into an existing empty folder: what a fresh clone in CI holds.
+export function writePinnedTree(source, treeDir) {
   const archiveDir = mkdtempSync(join(tmpdir(), 'b3-pinned-archive-'))
   const archivePath = join(archiveDir, 'pinned.tar')
   try {
@@ -139,7 +146,7 @@ function unpackPinnedCommit(source, treeDir) {
 export function extractPinnedTree(source) {
   const treeDir = mkdtempSync(join(tmpdir(), 'b3-pinned-tree-'))
   try {
-    unpackPinnedCommit(source, treeDir)
+    writePinnedTree(source, treeDir)
     overlayBakedPayloads(source.cloneDir, treeDir)
   } catch (error) {
     removePinnedTree(treeDir)

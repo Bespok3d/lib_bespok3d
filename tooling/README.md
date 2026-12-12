@@ -160,6 +160,8 @@ the tests and the CI workflow both read, so moving a pin is one edit:
 | --- | --- |
 | `pinnedSource(pinsFile, name)` | the clone that holds the pin: the sibling clone if it has the commit, otherwise a copy fetched once from GitHub into `.pinned-sources/` (gitignore it) |
 | `readPinnedFile(source, path)` | one file at the pinned commit; a missing file says to follow it and move the pin |
+| `listPinnedFiles(source)` | every file the pinned commit tracks, as paths from the repo root |
+| `writePinnedTree(source, treeDir)` | the committed tree at the pin alone, into an existing empty folder: what a fresh clone in CI holds |
 | `extractPinnedTree(source)` | a temporary copy of the whole tree at the pin, with the clone's baked payloads (untracked files under a plugin's `files/`) laid over it |
 | `removePinnedTree(treeDir)` | removes that copy |
 

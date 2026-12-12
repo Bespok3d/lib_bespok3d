@@ -67,6 +67,8 @@ lib_bespok3d/
       test_patch_parity.py  every plugin patch: apply_strict and GNU patch leave the same bytes
       test_missing_setting.py the missing-setting reason against its shared cases
       test_runas.py       the runas classes and rules against their shared cases
+  scripts/                this repo's gate, and the plugin repos laid out at their pins for the parity proof
+  pinned-sources.json     the plugin repos holding patches, at the commits the parity proof checks
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
   vectors/runas/          the runas classes, the class when none is named, and plugins that do or do not ask for root

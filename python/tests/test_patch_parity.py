@@ -6,9 +6,10 @@ patched file on the printer is the file it always was.
 
 Each patch goes on every stock Snapmaker source of the file it targets, comes back off when it went
 on, and the patches of one directory that target the same file are also chained in name order,
-because some only fit on the output of the one before. It needs GNU patch and the `plugins/`
-checkout beside this repo; without them it skips, and the gate prints that line as skipped rather
-than passed."""
+because some only fit on the output of the one before. The gate lays the plugin repos out at the
+commits pinned-sources.json names and points B3D_PLUGINS_DIR at them, so it never reads the
+`plugins/` checkout beside this repo. Without GNU patch, or run outside the gate, the test skips,
+and the gate prints that line as skipped rather than passed, except in CI, where it fails."""
 import os
 import shutil
 import subprocess
@@ -18,8 +19,8 @@ from pathlib import Path
 import pytest
 from bespok3d_patch import apply_strict
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-PLUGINS_DIR = Path(os.environ.get("B3D_PLUGINS_DIR", REPO_ROOT.parent / "plugins"))
+PLUGINS_DIR_SET = os.environ.get("B3D_PLUGINS_DIR")
+PLUGINS_DIR = Path(PLUGINS_DIR_SET or ".")
 STOCK_DIR = PLUGINS_DIR / "u1-base" / "tests_support" / "snapmaker_source"
 GNU_PATCH_CANDIDATES = ("gpatch", "patch")
 GNU_PATCH_BANNER = "GNU patch"
@@ -45,11 +46,11 @@ def _is_gnu_patch(program: str) -> bool:
 
 
 GNU_PATCH = _gnu_patch_program()
-PLUGIN_PATCHES = sorted(PLUGINS_DIR.glob("**/*.patch")) if PLUGINS_DIR.is_dir() else []
+PLUGIN_PATCHES = sorted(PLUGINS_DIR.glob("**/*.patch")) if PLUGINS_DIR_SET else []
 
 pytestmark = pytest.mark.skipif(
-    GNU_PATCH is None or not PLUGIN_PATCHES,
-    reason="needs GNU patch and the plugins checkout (B3D_GNU_PATCH, B3D_PLUGINS_DIR)",
+    GNU_PATCH is None or PLUGINS_DIR_SET is None,
+    reason="needs GNU patch and the pinned plugin repos check.sh lays out (B3D_PLUGINS_DIR)",
 )
 
 
@@ -115,6 +116,7 @@ def _chain_id(patch_chain: list[Path]) -> str:
 
 
 def test_the_plugin_patches_are_found() -> None:
+    assert PLUGIN_PATCHES, f"no plugin patch in {PLUGINS_DIR}"
     assert all(_stock_sources(_target_name(_read_text(path))) for path in PLUGIN_PATCHES)
 
 

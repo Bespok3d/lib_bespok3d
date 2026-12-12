@@ -14,3 +14,6 @@ python/build/
 python/dist/
 
 .DS_Store
+
+# Plugin repos fetched at their pins for the patch-parity proof (scripts/pinned-plugins.mjs)
+.pinned-sources/

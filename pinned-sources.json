@@ -1,0 +1,12 @@
+{
+  "u1-base": {
+    "repository": "Bespok3d/u1-base",
+    "commit": "c347c8a8ab94781efc1dc241f0806240911f3450",
+    "sibling": "../plugins/u1-base"
+  },
+  "spoolman-klipper-helper": {
+    "repository": "Bespok3d/spoolman-klipper-helper",
+    "commit": "24839a60113f985f1cd87116bc24a1f61b6680ab",
+    "sibling": "../plugins/spoolman-klipper-helper"
+  }
+}

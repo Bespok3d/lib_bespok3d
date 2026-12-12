@@ -28,10 +28,13 @@ run_check "ruff (contract)"    ruff_in_dir "$REPO_ROOT" python
 run_check "pytest (python)"    pytest_in_dir "$REPO_ROOT/python" tests \
     --ignore=tests/test_patch_parity.py
 
-# The parity proof runs every plugin patch through GNU patch, so it needs GNU patch and the plugins
-# checkout beside this repo. A machine without them prints the line as skipped, never as passed.
-B3D_PLUGINS_DIR="${B3D_PLUGINS_DIR:-$REPO_ROOT/../plugins}"
-export B3D_PLUGINS_DIR
+run_check "pinned plugins tests" node --test "$REPO_ROOT"/scripts/*.test.mjs
+
+# The parity proof runs every plugin patch through GNU patch, at the commits pinned-sources.json
+# names, laid out in a folder of this run's own, so a bare clone in CI checks the same patches the
+# owner's tree does. A patch edit is checked once it is committed in its plugin repo and the pin moves.
+# Only a machine without GNU patch skips it, and a CI run without it fails rather than passing a
+# check it never ran.
 gnu_patch_program() {
     local program
     for program in ${B3D_GNU_PATCH:-gpatch patch}; do
@@ -42,15 +45,27 @@ gnu_patch_program() {
     done
     return 1
 }
-plugin_patches_present() {
-    [ -n "$(find "$B3D_PLUGINS_DIR" -name '*.patch' -print -quit 2> /dev/null)" ]
+# shellcheck disable=SC2329  # run_check invokes this by name, which shellcheck cannot follow.
+patch_parity_check() {
+    node "$REPO_ROOT/scripts/pinned-plugins.mjs" "$REPO_ROOT/pinned-sources.json" "$B3D_PLUGINS_DIR" \
+        && pytest_in_dir "$REPO_ROOT/python" tests/test_patch_parity.py
 }
-if B3D_GNU_PATCH="$(gnu_patch_program)" && plugin_patches_present; then
+# shellcheck disable=SC2329  # run_check invokes this by name, which shellcheck cannot follow.
+missing_gnu_patch() {
+    echo "CI must run the patch parity proof: install GNU patch on the runner"
+    return 1
+}
+if B3D_GNU_PATCH="$(gnu_patch_program)"; then
     export B3D_GNU_PATCH
-    run_check "patch parity (GNU patch)" pytest_in_dir "$REPO_ROOT/python" \
-        tests/test_patch_parity.py
+    B3D_PLUGINS_DIR="$(mktemp -d "${TMPDIR:-/tmp}/b3d-pinned-plugins.XXXXXX")" || exit 2
+    export B3D_PLUGINS_DIR
+    # This replaces gate-lib's EXIT trap, so it removes the check output file too.
+    trap 'rm -rf "$B3D_PLUGINS_DIR"; rm -f "$B3D_CHECK_OUT"' EXIT
+    run_check "patch parity (GNU patch)" patch_parity_check
+elif [ -n "${CI:-}" ]; then
+    run_check "patch parity (GNU patch)" missing_gnu_patch
 else
-    skip_check "patch parity (GNU patch)" "needs GNU patch and the plugin patches in $B3D_PLUGINS_DIR"
+    skip_check "patch parity (GNU patch)" "needs GNU patch (gpatch, or B3D_GNU_PATCH)"
 fi
 
 workflow_pinning_check "$REPO_ROOT"
