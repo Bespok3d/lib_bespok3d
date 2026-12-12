@@ -47,7 +47,8 @@ const CHARACTER_KINDS: Array<[CharacterKind, RegExp]> = [
   ['latin', /^(?=\p{L})\p{sc=Latn}/u],
   ['otherScript', /^\p{L}/u],
 ]
-// An accent must never split a word, while a mark after a space or a sign must not hide the word edge.
+// An accent must never split a word. A stray one stays off the sign before it, so a rule word ending on
+// that sign still finds it.
 const CHARACTER_WITH_ITS_MARKS = /[\p{L}\p{N}]\p{M}*|[^]/gu
 const KIND_CODES: Record<CharacterKind, string> = { latin: 'l', otherScript: 'o', scriptless: 's', separator: ' ' }
 // A run of digits takes the script of the letters of its own word, so "A1" in "拓竹A1打印机" is one Latin
@@ -188,8 +189,8 @@ function discoveryRuleOf(raw: unknown): AdapterDiscoveryRule | null {
 }
 
 // A word with nothing but separators or invisible characters would claim every name holding them, such
-// as every ".local" host for a word ".". A word opening on a combining mark would quietly match
-// nothing, because in a name the mark belongs to the character before it.
+// as every ".local" host for a word ".". A word opening on a combining mark could only match a stray
+// accent, never the letter the author meant it to sit on.
 function isReadableCondition([field, word]: [string, unknown]): boolean {
   if (!Object.hasOwn(READABLE_FIELDS, field) || typeof word !== 'string') return false
   const wantedText = comparableWord(word)
