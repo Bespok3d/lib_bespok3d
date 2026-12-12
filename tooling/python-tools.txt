@@ -1,8 +1,10 @@
-# The lint and test tools of the shared venv, matched to daemon/requirements-dev.txt. This is tooling
-# only: a package whose own tests need a runtime library declares that library in its own repo.
-pytest>=8.0
-pytest-asyncio>=0.24
-pytest-timeout>=2.3
-hypothesis>=6.0
-ruff>=0.4
-mypy>=1.10
+# The lint and test tools of the shared venv: the same tools as daemon/requirements-dev.txt. This is
+# tooling only: a package whose own tests need a runtime library declares that library in its own repo.
+# Every version is exact. A range let each new release of a tool turn every Python gate red with no
+# code change; a pin moves only when someone moves it, and every gate rebuilds its venv on the change.
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-timeout==2.4.0
+hypothesis==6.173.2
+ruff==0.17.7
+mypy==2.4.1

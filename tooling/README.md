@@ -33,7 +33,7 @@ point a gate somewhere else.
 | `em_dash_check <path>...` | RULE ZERO over the paths given (see below) |
 | `workflow_pinning_check <dir>...` | the signing-key closure over the repo's own `.github/workflows` |
 | `manifest_origin_check <dir>...` | a manifest `source` or `homepage` under our own account is this repo |
-| `b3d_python_tools` | builds the shared Python 3.11 tool venv if needed; call once before any Python check |
+| `b3d_python_tools` | builds the shared Python 3.11 tool venv if it is missing or `python-tools.txt` changed; call once before any Python check |
 | `ruff_in_dir <dir> <paths...>` | ruff with the shared config, run FROM `<dir>` |
 | `pytest_in_dir <dir> <paths...>` | pytest with the shared config, run FROM `<dir>` |
 | `mypy_in_dir <dir> <paths...>` | mypy with the shared config, run FROM `<dir>` |
@@ -125,3 +125,7 @@ adds no dependency to any repo that uses it. `lib_bespok3d`'s own `scripts/check
 plugin and adapter packages. They are kept in step with `daemon/pyproject.toml` **by hand**: the daemon
 gates standalone and therefore owns its own config, but the rules are meant to be identical everywhere,
 so a rule change belongs in both places.
+
+`python-tools.txt` pins every tool to an exact version, so a new release of ruff or mypy cannot turn a
+gate red on its own. Move a pin on purpose, like any other dependency. The tool venv remembers the list
+it was built from and rebuilds itself when the list changes.

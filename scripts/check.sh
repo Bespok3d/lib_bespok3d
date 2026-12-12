@@ -56,7 +56,7 @@ fi
 workflow_pinning_check "$REPO_ROOT"
 em_dash_check "$REPO_ROOT/tooling" "$REPO_ROOT/scripts" "$REPO_ROOT/ts/contract" \
     "$REPO_ROOT/ts/adapter-sdk" \
-    "$REPO_ROOT/python" "$REPO_ROOT/README.md"
+    "$REPO_ROOT/python" "$REPO_ROOT/README.md" "$REPO_ROOT/CHANGELOG.md"
 shellcheck_repo "$REPO_ROOT/tooling" "$REPO_ROOT/scripts"
 
 # Per-file REUSE compliance: every file is covered by a copyright and licence statement, its own

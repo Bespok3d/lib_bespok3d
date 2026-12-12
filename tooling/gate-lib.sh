@@ -102,6 +102,9 @@ shellcheck_repo() {
 
 B3D_TOOLS_VENV="$B3D_TOOLING_DIR/.venv-tools"
 B3D_PY="$B3D_TOOLS_VENV/bin/python"
+B3D_TOOLS_LIST="$B3D_TOOLING_DIR/python-tools.txt"
+# The tool list the venv was built from, kept inside the venv to compare against the current one.
+B3D_TOOLS_BUILT_LIST="$B3D_TOOLS_VENV/python-tools.txt"
 B3D_RUFF_CFG="$B3D_TOOLING_DIR/ruff.toml"
 B3D_MYPY_CFG="$B3D_TOOLING_DIR/mypy.ini"
 B3D_PYTEST_CFG="$B3D_TOOLING_DIR/pytest.ini"
@@ -125,8 +128,8 @@ b3d_python311_bin() {
     fi
 }
 
-# Build the shared tool venv if it is missing or was built against another interpreter. Call once,
-# before any Python check. Exits the gate if 3.11 cannot be found: running the suite on a different
+# Build the shared tool venv if it is missing, was built against another interpreter, or was built
+# from another python-tools.txt. Call once, before any Python check. Exits the gate if 3.11 cannot be found: running the suite on a different
 # interpreter than the device would make a green gate meaningless.
 b3d_python_tools() {
     local interpreter
@@ -143,7 +146,9 @@ b3d_python_tools() {
     fi
     # The question is whether the tools are there, not whether the directory is: a build that died
     # halfway leaves a directory behind, and treating that as done fails every Python check instead.
-    if [ ! -x "$B3D_TOOLS_VENV/bin/ruff" ]; then
+    # A moved pin rebuilds too, or this machine keeps checking with the old versions while CI, which
+    # builds fresh, checks with the new ones.
+    if [ ! -x "$B3D_TOOLS_VENV/bin/ruff" ] || ! cmp -s "$B3D_TOOLS_LIST" "$B3D_TOOLS_BUILT_LIST"; then
         echo "  Creating the shared tool venv ($("$interpreter" --version 2>&1))..."
         rm -rf "$B3D_TOOLS_VENV"
         b3d_build_tool_venv "$interpreter" || exit 2
@@ -154,7 +159,8 @@ b3d_build_tool_venv() {
     local interpreter="$1"
     "$interpreter" -m venv "$B3D_TOOLS_VENV" \
         && "$B3D_TOOLS_VENV/bin/pip" install --quiet --upgrade pip \
-        && "$B3D_TOOLS_VENV/bin/pip" install --quiet -r "$B3D_TOOLING_DIR/python-tools.txt" \
+        && "$B3D_TOOLS_VENV/bin/pip" install --quiet -r "$B3D_TOOLS_LIST" \
+        && cp "$B3D_TOOLS_LIST" "$B3D_TOOLS_BUILT_LIST" \
         && return 0
     rm -rf "$B3D_TOOLS_VENV"
     echo "  ERROR: could not build the shared tool venv with $interpreter." >&2

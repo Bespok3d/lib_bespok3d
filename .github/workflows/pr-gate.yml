@@ -24,9 +24,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - name: Install the Python linter the gate runs
-        run: pip install ruff
-
       # check.sh runs the per-file licence check through `reuse`, which is not on the runner image.
       # Without it the check reports itself as skipped, so a file naming a licence whose text is
       # missing from LICENSES/ would reach main unnoticed. Installed with pip rather than through a
