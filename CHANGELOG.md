@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- An adapter now says itself how the app recognizes its printer on the network, in the `discovery`
+  list of its manifest. The app reads that list from every adapter it holds, so a new kind of printer
+  is offered the right adapter without a new app release. A broken list refuses the adapter, here in
+  its pull request and in the app, instead of quietly matching nothing.
+
 ## 0.1.7
 
 - The reason the printer gives when a plugin needs a setting with no value now lives here, once, for

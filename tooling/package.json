@@ -1,6 +1,6 @@
 {
   "name": "@bespok3d/tooling",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "Shared Bespok3d gate tooling: gate-lib.sh, the workspace-wide detectors, the shared TypeScript lint rules and the shared Python lint and test config.",
   "license": "AGPL-3.0-or-later",
   "repository": {
