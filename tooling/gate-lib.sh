@@ -5,7 +5,7 @@
 # gate_summary. Without it, 20-odd plugin repos would each carry a copy of run_check and a copy of the
 # interpreter provisioning, which is the duplication this whole split is meant to remove.
 #
-#   B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path 2> /dev/null)}"
+#   B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path || true)}"
 #   . "$B3D_TOOLING/gate-lib.sh"
 #
 # B3D_TOOLING is the ONE line in each repo that knows where the shared tooling lives: the installed
@@ -14,7 +14,19 @@
 # shellcheck shell=bash
 
 B3D_TOOLING_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-B3D_CHECK_OUT="${TMPDIR:-/tmp}/b3d-check-out.$$"
+# Each check's output goes to a file of this run's own, under a name no other process can guess or
+# plant first, and the file goes away however the gate ends. The signal traps route a Ctrl-C, a kill
+# or a closed terminal through the EXIT trap, which bash 3.2 (the macOS /bin/bash) skips on its own
+# when a signal ends the shell. A gate that sets its own EXIT trap replaces this one, so it removes
+# "$B3D_CHECK_OUT" itself.
+B3D_CHECK_OUT="$(mktemp "${TMPDIR:-/tmp}/b3d-check-out.XXXXXX")" || {
+    echo "The gate cannot create its output file in ${TMPDIR:-/tmp}. Point TMPDIR at a writable folder." >&2
+    exit 2
+}
+trap 'rm -f "$B3D_CHECK_OUT"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 B3D_PASS=0
 B3D_FAIL=0
 B3D_FAILURES=""
@@ -41,7 +53,6 @@ skip_check() {
 }
 
 gate_summary() {
-    rm -f "$B3D_CHECK_OUT"
     echo ""
     if [ "$B3D_FAIL" -eq 0 ]; then
         echo "All checks passed ($B3D_PASS/$((B3D_PASS + B3D_FAIL)))"

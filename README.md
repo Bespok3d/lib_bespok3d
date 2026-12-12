@@ -90,8 +90,9 @@ uses its runner inside that sandbox. One published package for both sides is wha
 messages from drifting.
 
 This repo's own gate typechecks and tests the package (`ts/` carries its own `package.json`,
-`tsconfig` and `vitest.config`), and the app's `daemon-client/contract.test.ts` exercises the wire
-types against the daemon golden fixture through the installed package.
+`tsconfig` and `vitest.config`), including `contract/daemon-fixture.test.ts`, which checks the wire
+types against the daemon sample `fixtures/daemon-contract.json`. The daemon's own tests check that its
+models still produce that same sample.
 
 ## TS<->Python contract (contract test now, codegen later)
 

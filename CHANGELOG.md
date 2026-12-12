@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- A gate now writes each check's output to a file with a random name, and removes it however the
+  gate ends. Before, the name came from the process number, so another program could guess it and
+  put a link there first, and a gate stopped halfway left the file behind.
+
 ## 0.1.5
 
 - An adapter's description can now be checked before it ships. The adapter SDK carries the

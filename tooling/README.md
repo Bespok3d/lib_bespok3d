@@ -56,6 +56,10 @@ A repo's gate ends with `gate_summary` and exits on its status:
 gate_summary || exit 1
 ```
 
+Sourcing `gate-lib.sh` sets an `EXIT` trap that removes the file each check's output goes to, plus
+`HUP`, `INT` and `TERM` traps that send those signals through it. A gate that sets its own `EXIT`
+trap replaces that one, so its trap must also run `rm -f "$B3D_CHECK_OUT"`.
+
 ## The detectors
 
 **`em-dash-guard.mjs`** fails on an em-dash or en-dash in any authored file (RULE ZERO). Scope comes
