@@ -41,6 +41,7 @@ describe('app<->daemon contract fixture', () => {
     expect(capabilities.adapter).toBe('snapmaker-u1')
     expect(daemonStatus).toMatchObject({ ok: true, printer_uuid: expect.any(String) })
     expect(pluginConfig.vars).toMatchObject({ SPOOLMAN_SERVER: expect.any(String) })
+    expect(pluginConfig.declared_settings).toEqual(['SPOOLMAN_SERVER'])
     expect(fileHashes.files).toMatchObject({ 'files/gone.cfg': null })
     expect(restoredFiles.restored).toEqual(['files/spoolman.cfg'])
   })

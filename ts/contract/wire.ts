@@ -34,6 +34,12 @@ export interface DaemonStatusResult {
 // at install/reconfigure time. Empty for a plugin that took none; the route 404s on an unknown id.
 export interface PluginConfigResult {
   vars: Record<string, string>
+  // (daemon >= 0.16.0) The names of the settings the installed version declares, from its manifest:
+  // its config field keys and every requires.variables name, optional ones too. A setting the
+  // catalog offers that is not in here is one a newer version added. Optional AND nullable on
+  // purpose: an older daemon omits the key, and a daemon that cannot read the installed manifest
+  // reports null.
+  declared_settings?: string[] | null
 }
 
 // GET /plugins/{id}/file-hashes (daemon >= 0.15.0): the sha256 (hex) of each file the installed

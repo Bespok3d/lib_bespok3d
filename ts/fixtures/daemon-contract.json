@@ -169,7 +169,10 @@
   "plugin_config": {
     "vars": {
       "SPOOLMAN_SERVER": "http://spoolman.example:7912"
-    }
+    },
+    "declared_settings": [
+      "SPOOLMAN_SERVER"
+    ]
   },
   "install_progress": [
     {

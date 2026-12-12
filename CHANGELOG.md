@@ -12,6 +12,9 @@
 - A failing gate now shows each failed check's output exactly as the check wrote it. Before, a
   backslash in that output turned into a line break or a tab, and a `\c` cut off the rest of the
   report.
+- The printer now says which settings the installed version of a plugin knows, next to the values
+  it holds. The app uses that list to tell a setting a newer version added, even one with no
+  default that the printer holds no value for.
 
 ## 0.1.7
 
