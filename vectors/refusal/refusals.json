@@ -1,0 +1,225 @@
+{
+  "prefix": "refusal: ",
+  "kinds": [
+    "incompatible_pair",
+    "blocked",
+    "conflict",
+    "dependents",
+    "requirement",
+    "missing_setting",
+    "integrity",
+    "placement",
+    "needs_recover"
+  ],
+  "shapes": {
+    "side": "one",
+    "required": "one",
+    "running": "one",
+    "actions": "list",
+    "plugins": "list",
+    "services": "list",
+    "plugin": "one",
+    "module": "one",
+    "users": "list",
+    "script": "one",
+    "user": "one"
+  },
+  "codes": {
+    "incompatible_pair": [
+      "side",
+      "required",
+      "running"
+    ],
+    "blocked": [
+      "actions"
+    ],
+    "conflict": [
+      "plugins"
+    ],
+    "dependents": [
+      "plugins"
+    ],
+    "requirement": [
+      "services"
+    ],
+    "undeclared_permission": [
+      "plugin"
+    ],
+    "unreadable_install": [
+      "plugin"
+    ],
+    "ui_modules_unsupported": [],
+    "ui_module_misnamed": [
+      "plugin",
+      "module"
+    ],
+    "runas_unmapped": [
+      "plugin",
+      "users"
+    ],
+    "managed_services_unsupported": [
+      "script"
+    ],
+    "service_user_unmapped": [
+      "script",
+      "user"
+    ],
+    "kernel_modules_unsupported": [
+      "script"
+    ],
+    "dependency_not_installed": [
+      "plugin"
+    ],
+    "dependency_not_updated": [
+      "plugin"
+    ]
+  },
+  "encoded": [
+    {
+      "code": "undeclared_permission",
+      "params": {
+        "plugin": "mainsail"
+      },
+      "message": "mainsail does more on the printer than it asks permission for, so it cannot be installed. Its maker needs to fix the plugin.",
+      "text": "refusal: {\"code\":\"undeclared_permission\",\"params\":{\"plugin\":\"mainsail\"},\"message\":\"mainsail does more on the printer than it asks permission for, so it cannot be installed. Its maker needs to fix the plugin.\"}"
+    },
+    {
+      "code": "ui_modules_unsupported",
+      "params": {},
+      "message": "Web interface modules are not supported on this printer",
+      "text": "refusal: {\"code\":\"ui_modules_unsupported\",\"params\":{},\"message\":\"Web interface modules are not supported on this printer\"}"
+    },
+    {
+      "code": "ui_module_misnamed",
+      "params": {
+        "module": "spools.js",
+        "plugin": "spools"
+      },
+      "message": "spools must name its web interface module spools.js",
+      "text": "refusal: {\"code\":\"ui_module_misnamed\",\"params\":{\"plugin\":\"spools\",\"module\":\"spools.js\"},\"message\":\"spools must name its web interface module spools.js\"}"
+    },
+    {
+      "code": "runas_unmapped",
+      "params": {
+        "plugin": "octoeverywhere",
+        "users": [
+          "klipper",
+          "nobody"
+        ]
+      },
+      "message": "octoeverywhere needs to run a service as the \"klipper\", \"nobody\" user, which this printer does not offer. An update of the printer's adapter may add it.",
+      "text": "refusal: {\"code\":\"runas_unmapped\",\"params\":{\"plugin\":\"octoeverywhere\",\"users\":[\"klipper\",\"nobody\"]},\"message\":\"octoeverywhere needs to run a service as the \\\"klipper\\\", \\\"nobody\\\" user, which this printer does not offer. An update of the printer's adapter may add it.\"}"
+    },
+    {
+      "code": "conflict",
+      "params": {
+        "plugins": [
+          "caméra",
+          "相机"
+        ]
+      },
+      "message": "Conflicts with installed plugin(s): caméra, 相机",
+      "text": "refusal: {\"code\":\"conflict\",\"params\":{\"plugins\":[\"caméra\",\"相机\"]},\"message\":\"Conflicts with installed plugin(s): caméra, 相机\"}"
+    },
+    {
+      "code": "dependency_not_installed",
+      "params": {
+        "plugin": "line\nbreak"
+      },
+      "message": "not installed because \"line\nbreak\", which it needs, was not installed either",
+      "text": "refusal: {\"code\":\"dependency_not_installed\",\"params\":{\"plugin\":\"line\\nbreak\"},\"message\":\"not installed because \\\"line\\nbreak\\\", which it needs, was not installed either\"}"
+    }
+  ],
+  "decoded": [
+    {
+      "text": "refusal: {\"code\":\"undeclared_permission\",\"params\":{\"plugin\":\"mainsail\"},\"message\":\"mainsail does more on the printer than it asks permission for, so it cannot be installed. Its maker needs to fix the plugin.\"}",
+      "refusal": {
+        "code": "undeclared_permission",
+        "params": {
+          "plugin": "mainsail"
+        },
+        "message": "mainsail does more on the printer than it asks permission for, so it cannot be installed. Its maker needs to fix the plugin."
+      },
+      "known": true
+    },
+    {
+      "text": "Error invoking remote method 'install': Error: PLACEMENT_REFUSED: refusal: {\"code\":\"undeclared_permission\",\"params\":{\"plugin\":\"mainsail\"},\"message\":\"mainsail does more on the printer than it asks permission for, so it cannot be installed. Its maker needs to fix the plugin.\"}",
+      "refusal": {
+        "code": "undeclared_permission",
+        "params": {
+          "plugin": "mainsail"
+        },
+        "message": "mainsail does more on the printer than it asks permission for, so it cannot be installed. Its maker needs to fix the plugin."
+      },
+      "known": true
+    },
+    {
+      "text": "refusal: {\"code\":\"a_code_from_a_newer_printer\",\"params\":{\"plugin\":\"x\"},\"message\":\"Said in English\"}",
+      "refusal": {
+        "code": "a_code_from_a_newer_printer",
+        "params": {
+          "plugin": "x"
+        },
+        "message": "Said in English"
+      },
+      "known": false
+    },
+    {
+      "text": "Conflicts with installed plugin(s): fluidd",
+      "refusal": null
+    },
+    {
+      "text": "refusal: not json",
+      "refusal": null
+    },
+    {
+      "text": "refusal: {\"code\":\"conflict\",\"params\":[\"fluidd\"],\"message\":\"m\"}",
+      "refusal": null
+    },
+    {
+      "text": "refusal: {\"code\":\"conflict\",\"params\":{\"plugins\":[1]},\"message\":\"m\"}",
+      "refusal": null
+    },
+    {
+      "text": "refusal: {\"code\":\"conflict\",\"params\":{\"plugins\":[\"fluidd\"]}}",
+      "refusal": null
+    },
+    {
+      "text": "refusal: {\"code\":\"runas_unmapped\",\"params\":{\"plugin\":\"p\",\"classes\":[\"klipper\"]},\"message\":\"Said in English\"}",
+      "refusal": {
+        "code": "runas_unmapped",
+        "params": {
+          "plugin": "p",
+          "classes": [
+            "klipper"
+          ]
+        },
+        "message": "Said in English"
+      },
+      "known": false
+    },
+    {
+      "text": "refusal: {\"code\":\"runas_unmapped\",\"params\":{\"plugin\":\"p\",\"users\":\"klipper\"},\"message\":\"Said in English\"}",
+      "refusal": {
+        "code": "runas_unmapped",
+        "params": {
+          "plugin": "p",
+          "users": "klipper"
+        },
+        "message": "Said in English"
+      },
+      "known": false
+    },
+    {
+      "text": "refusal: {\"code\":\"ui_module_misnamed\",\"params\":{\"plugin\":\"p\"},\"message\":\"Said in English\"}",
+      "refusal": {
+        "code": "ui_module_misnamed",
+        "params": {
+          "plugin": "p"
+        },
+        "message": "Said in English"
+      },
+      "known": false
+    }
+  ]
+}

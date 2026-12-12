@@ -29,6 +29,7 @@ lib_bespok3d/
       missing-setting.ts  the missing-setting refusal: its code and the batch reason (runtime)
       runas.ts            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps (runtime)
       root-runs.ts        whether root runs anything a plugin ships: a service, a kernel module, a boot script, a file in a system folder (runtime)
+      refusal.ts          the printer's refusals: their kinds, and the codes with parameters the app translates (runtime)
       json-record.ts      the guard for a JSON object read from the outside (runtime)
       contract.test.ts    compile-time shape pins + a runnable vitest
     adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
@@ -49,6 +50,7 @@ lib_bespok3d/
       missing_setting.py  the missing-setting refusal: its code and the batch reason the daemon writes
       runas.py            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps
       root_runs.py        whether root runs anything a plugin ships: a service, a kernel module, a boot script, a file in a system folder
+      refusal.py          the printer's refusals: their kinds, and the coded refusals the daemon writes
       json_record.py      the entries of a JSON list that are objects
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
       engine.py           matcher and applier with confidence scores (port of the app's TS engine)
@@ -72,11 +74,13 @@ lib_bespok3d/
       test_missing_setting.py the missing-setting reason against its shared cases
       test_runas.py       the runas classes and rules against their shared cases
       test_root_runs.py   the root-run rule against its shared cases
+      test_refusal.py     the refusal kinds and coded refusals against their shared cases
   scripts/                this repo's gate, and the plugin repos laid out at their pins for the parity proof
   pinned-sources.json     the plugin repos holding patches, at the commits the parity proof checks
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
   vectors/runas/          the runas classes, the class when none is named, plugins that do or do not ask for root, printer flags, and what root runs
+  vectors/refusal/        the refusal kinds and codes, and the coded refusals both halves write and read, byte for byte
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
@@ -111,7 +115,11 @@ kernel module, the older start and stop commands, a boot script, a link into a s
 rule, a program on root's path, a cron table) and a `system-bin` program in any variant. A link to a
 folder above a system folder, one that steps up with `..` and one that is not a full path count too.
 It reads the link target as the manifest writes it; a target built from a setting or a layout name,
-such as `$BESPOK3D`, is checked by the daemon only.
+such as `$BESPOK3D`, is checked by the daemon only. `contract/refusal.ts` is runtime code for the
+same reason: the daemon writes a refusal as a code with its parameters plus the English sentence,
+and the app writes the sentence in the user's language from the code, showing the English one only
+for a code or parameters it does not know. The shared cases in `vectors/refusal/` hold both halves
+to the same bytes.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle
@@ -128,7 +136,8 @@ models still produce that same sample.
 The TypeScript wire types here are the app side. The daemon's FastAPI Pydantic models
 (`daemon/api/schemas/*.py`) remain the Python wire source; a golden-fixture round-trip test keeps the
 two halves from drifting (see `python/bespok3d_contract/__init__.py` for the loop). The Python package
-carries two declarations so far, the missing-setting refusal and the runas classes, each held to
+carries four declarations so far, the missing-setting refusal, the runas classes, the root-run rule
+and the printer's refusals, each held to
 the TypeScript half by shared cases; the plan is to generate it and the TypeScript side from one shared source.
 
 ## Naming reconciliation (not yet done)

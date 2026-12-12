@@ -10,6 +10,8 @@
 // across the wire: the daemon writes the missing-setting reason and the app reads it, so the code and
 // the shape live here once. `./runas` is runtime code for the same reason: the class names a plugin
 // service may run as, read by the builder and the app, and in Python by the daemon once it moves here.
+// `./refusal` is runtime code for the same reason: the kinds and codes of the printer's refusals,
+// which the daemon writes and the app reads and translates.
 
 export type {
   Endpoint,
@@ -73,3 +75,25 @@ export {
 } from './runas.js'
 
 export { rootRunsPluginFiles } from './root-runs.js'
+
+export type {
+  RefusalKind,
+  RefusalCode,
+  RefusalParam,
+  RefusalParamName,
+  RefusalParamsOf,
+  CodedRefusal,
+  KnownRefusal,
+} from './refusal.js'
+
+export {
+  REFUSAL_KIND,
+  REFUSAL_KINDS,
+  REFUSAL_PARAM_SHAPES,
+  REFUSAL_CODE_PARAMS,
+  REFUSAL_PREFIX,
+  isRefusalCode,
+  isKnownRefusal,
+  codedRefusal,
+  decodedRefusal,
+} from './refusal.js'

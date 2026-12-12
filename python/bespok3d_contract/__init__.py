@@ -19,15 +19,33 @@ So a field changed on either side fails a test. The TS and Python wire shapes al
 naming conventions today (camelCase app projection vs snake_case Pydantic); reconciling them onto
 one convention is deferred until the contract is fully collected here and the SDK codegen is built.
 
-Two declarations live here today. The missing-setting refusal (``missing_setting``): its code and
-the batch row reason the daemon writes, which the app reads through the TypeScript half. And the
+Four declarations live here today. The missing-setting refusal (``missing_setting``): its code and
+the batch row reason the daemon writes, which the app reads through the TypeScript half. The
 ``runas`` classes a plugin service may run as, with the rule that a service naming none runs as
-root. Shared vectors in ``vectors/missing-setting/`` and ``vectors/runas/`` hold both halves to the
-same answers. The rest waits for the
-codegen that makes this the single generated source.
+root. Whether root runs anything a plugin ships. And the printer's refusals: their kinds, and the
+codes with parameters the daemon writes so the app can say the sentence in the user's language.
+Shared vectors in ``vectors/missing-setting/``, ``vectors/runas/`` and ``vectors/refusal/`` hold
+both halves to the same answers. The rest waits for the codegen that makes this the single
+generated source.
 """
 
 from .missing_setting import MISSING_SETTING_CODE, missing_setting_batch_reason
+from .refusal import (
+    REFUSAL_CODE_PARAMS,
+    REFUSAL_KIND_BLOCKED,
+    REFUSAL_KIND_CONFLICT,
+    REFUSAL_KIND_DEPENDENTS,
+    REFUSAL_KIND_INCOMPATIBLE_PAIR,
+    REFUSAL_KIND_INTEGRITY,
+    REFUSAL_KIND_MISSING_SETTING,
+    REFUSAL_KIND_NEEDS_RECOVER,
+    REFUSAL_KIND_PLACEMENT,
+    REFUSAL_KIND_REQUIREMENT,
+    REFUSAL_KINDS,
+    REFUSAL_PARAM_SHAPES,
+    REFUSAL_PREFIX,
+    coded_refusal,
+)
 from .root_runs import root_runs_plugin_files
 from .runas import (
     ROOT_RUNAS_CLASS,
@@ -45,10 +63,24 @@ from .runas import (
 
 __all__ = [
     "MISSING_SETTING_CODE",
+    "REFUSAL_CODE_PARAMS",
+    "REFUSAL_KINDS",
+    "REFUSAL_PARAM_SHAPES",
+    "REFUSAL_KIND_BLOCKED",
+    "REFUSAL_KIND_CONFLICT",
+    "REFUSAL_KIND_DEPENDENTS",
+    "REFUSAL_KIND_INCOMPATIBLE_PAIR",
+    "REFUSAL_KIND_INTEGRITY",
+    "REFUSAL_KIND_MISSING_SETTING",
+    "REFUSAL_KIND_NEEDS_RECOVER",
+    "REFUSAL_KIND_PLACEMENT",
+    "REFUSAL_KIND_REQUIREMENT",
+    "REFUSAL_PREFIX",
     "ROOT_RUNAS_CLASS",
     "RUNAS_CLASSES",
     "RUNAS_FLAG_PREFIX",
     "RUNAS_WHEN_UNDECLARED",
+    "coded_refusal",
     "declared_runas",
     "declared_runas_classes",
     "declares_root",
