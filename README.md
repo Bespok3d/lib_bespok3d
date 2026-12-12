@@ -77,22 +77,21 @@ so the compiled package also loads in plain Node; TypeScript and Vite resolve th
 
 ## How the app consumes it
 
-The Electron app reaches this sibling repo by the `@bespok3d/contract` alias (mirroring `@adapters`
-/ `@plugins`), wired in both tsconfigs (`tsconfig.node` + `tsconfig.web`) and both Vite configs
-(`electron.vite.config.ts` main + renderer, plus `vitest.config.ts`). The wire and boundary exports are
-pure types, so consumers `import type` and those imports are erased from every bundle. `contract/version.ts`
-is the one exception in `contract/`: the single version comparator the app's main process, its renderer
-and the plugin install path all read, because a version string that means one thing on one path and
+The Electron app installs `@bespok3d/contract` from npm, at an exact version, like every other
+consumer; no repo reaches into this one by path. The wire and boundary exports are pure types, so
+consumers `import type` and those imports are erased from every bundle. `contract/version.ts` is the
+one exception in `contract/`: the single version comparator the app's main process, its renderer and
+the plugin install path all read, because a version string that means one thing on one path and
 something else on the next is how a compatibility floor stops holding.
 
-`adapter-sdk/` is runtime code, reached by the `@bespok3d/adapter-sdk` alias. The app's main process uses
-its message guards and version check to host an adapter sandbox, and an adapter client bundle uses its
-runner inside that sandbox. One source for both sides is what keeps the port's messages from drifting.
+`adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
+uses its message guards and version check to host an adapter sandbox, and an adapter client bundle
+uses its runner inside that sandbox. One published package for both sides is what keeps the port's
+messages from drifting.
 
-The app's own `tsc -b` typechecks these files (they are in both composite projects' `include`), and the
-app's `daemon-client/contract.test.ts` exercises the wire types against the daemon golden fixture, so
-the contract is gate-covered through the app. The `ts/` package also carries its own `package.json` /
-`tsconfig` / `vitest.config` so it can be built and tested standalone.
+This repo's own gate typechecks and tests the package (`ts/` carries its own `package.json`,
+`tsconfig` and `vitest.config`), and the app's `daemon-client/contract.test.ts` exercises the wire
+types against the daemon golden fixture through the installed package.
 
 ## TS<->Python contract (contract test now, codegen later)
 
