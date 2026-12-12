@@ -16,6 +16,8 @@ export interface DiscoveredDevice {
 
 export type DiscoveryField = 'vendor' | 'model' | 'host' | 'service'
 
+type CharacterKind = 'latin' | 'otherScript' | 'scriptless' | 'separator'
+
 export interface AdapterMatch {
   adapterId: string
   // True when a rule names the printer itself, not only the software it runs: the device is surely a
@@ -23,9 +25,10 @@ export interface AdapterMatch {
   namesThePrinter: boolean
 }
 
-// One rule: each field it names holds a word that field of the device must contain, ignoring case. A
-// plain word and not a pattern: the fields come from any device on the network, and a pattern an
-// adapter ships could be made to stall the app on a crafted name.
+// One rule: each field it names holds a word that field of the device must hold as a whole word,
+// ignoring case, so "ender" never matches "extender". A plain word and not a pattern: the fields come
+// from any device on the network, and a pattern an adapter ships could be made to stall the app on a
+// crafted name.
 export type AdapterDiscoveryRule = Partial<Record<DiscoveryField, string>>
 
 export interface DiscoverableAdapter {
@@ -35,6 +38,31 @@ export interface DiscoverableAdapter {
 
 const READABLE_FIELDS: Record<DiscoveryField, true> = { vendor: true, model: true, host: true, service: true }
 const NO_MATCH = -1
+// Digits, letters that belong to no script (a micro sign), letters Latin shares with other scripts (an
+// apostrophe letter) and a mark with nothing to sit on join the characters around them, whatever the
+// script. A Roman numeral is a digit, even though Unicode files it under the Latin script. Latin stands
+// apart from the other scripts because names in those scripts run into Latin with no space.
+const CHARACTER_KINDS: Array<[CharacterKind, RegExp]> = [
+  ['scriptless', /^(?:\p{N}|\p{M}|(?=\p{L})[\p{scx=Zyyy}\p{scx=Zinh}]|(?=\p{L})(?=[\p{sc=Zyyy}\p{sc=Zinh}])\p{scx=Latn})/u],
+  ['latin', /^(?=\p{L})\p{sc=Latn}/u],
+  ['otherScript', /^\p{L}/u],
+]
+// An accent must never split a word, while a mark after a space or a sign must not hide the word edge.
+const CHARACTER_WITH_ITS_MARKS = /[\p{L}\p{N}]\p{M}*|[^]/gu
+const KIND_CODES: Record<CharacterKind, string> = { latin: 'l', otherScript: 'o', scriptless: 's', separator: ' ' }
+// A run of digits takes the script of the letters of its own word, so "A1" in "拓竹A1打印机" is one Latin
+// word between Chinese ones. Latin wins, because names in other scripts run into Latin model names
+// with no space. The lookbehinds keep a long run from being scanned again from each of its characters.
+const SCRIPTLESS_TOUCHING_LATIN = /(?<=l)s+|(?<!s)s+(?=l)/g
+const SCRIPTLESS_TOUCHING_OTHER_SCRIPT = /(?<=o)s+|(?<!s)s+(?=o)/g
+// A soft hyphen, a direction mark or a Hangul filler is invisible on screen, so it must not split or
+// glue a word.
+const INVISIBLE_CHARACTERS = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu
+// Thai, Khmer and Burmese split words with a zero-width space, so it is a space, not an invisible
+// character. Any kind of space in a rule matches any kind in a name.
+const SPACES = /[\p{White_Space}\u200B]+/gu
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u
+const OPENING_MARK = /^\p{M}/u
 const NO_ADAPTER: DiscoverableAdapter = { id: '', discovery: [] }
 // The service says which software a device runs, the other fields say which printer it is. A field that
 // names the printer weighs more than the service, so a printer's own adapter always beats a generic one
@@ -83,10 +111,71 @@ function ruleMatches(rule: AdapterDiscoveryRule, device: DiscoveredDevice): bool
 }
 
 function fieldMatches(device: DiscoveredDevice, field: DiscoveryField, word: string): boolean {
-  const announced = field === 'service' ? device.services : [device[field]]
-  const wanted = word.toLowerCase()
+  const announcedTexts = field === 'service' ? device.services : [device[field]]
+  const wantedText = comparableWord(word)
+  const wantedCharacters = charactersOf(wantedText)
 
-  return announced.some((value) => value.toLowerCase().includes(wanted))
+  return announcedTexts.some((announcedText) => holdsWholeWord(comparableText(announcedText), wantedText, wantedCharacters))
+}
+
+function charactersOf(comparable: string): string[] {
+  return comparable.match(CHARACTER_WITH_ITS_MARKS) ?? []
+}
+
+// A space at either end of a rule word would ask for a space the edge of a name never has.
+function comparableWord(word: string): string {
+  return comparableText(word).trim()
+}
+
+function comparableText(text: string): string {
+  return text.replace(SPACES, ' ').replace(INVISIBLE_CHARACTERS, '').replace(SPACES, ' ').toLowerCase().normalize('NFC')
+}
+
+// Every start is tried: "extender ender" holds "ender" twice and only the second stands alone. A text
+// that does not even contain the word skips the split into characters, the costly part on a huge name.
+function holdsWholeWord(announcedText: string, wantedText: string, wantedCharacters: string[]): boolean {
+  if (!announcedText.includes(wantedText)) return false
+  const announcedCharacters = charactersOf(announcedText)
+  const announcedKinds = kindCodesOf(announcedCharacters)
+  const starts = [...announcedCharacters.keys()]
+
+  return starts.some((start) => holdsWordAt(announcedCharacters, wantedCharacters, start) && standsAlone(announcedKinds, start, start + wantedCharacters.length))
+}
+
+function holdsWordAt(announcedCharacters: string[], wantedCharacters: string[], start: number): boolean {
+  return wantedCharacters.every((character, offset) => announcedCharacters[start + offset] === character)
+}
+
+function standsAlone(announcedKinds: string, start: number, end: number): boolean {
+  return isWordBoundary(announcedKinds[start - 1], announcedKinds[start]) && isWordBoundary(announcedKinds[end - 1], announcedKinds[end])
+}
+
+function kindCodesOf(characters: string[]): string {
+  const kindCodes = characters.map((character) => KIND_CODES[characterKindOf(character)]).join('')
+
+  return kindCodes.replace(SCRIPTLESS_TOUCHING_LATIN, asLatinCodes).replace(SCRIPTLESS_TOUCHING_OTHER_SCRIPT, asOtherScriptCodes)
+}
+
+function asLatinCodes(scriptlessRun: string): string {
+  return KIND_CODES.latin.repeat(scriptlessRun.length)
+}
+
+function asOtherScriptCodes(scriptlessRun: string): string {
+  return KIND_CODES.otherScript.repeat(scriptlessRun.length)
+}
+
+// Letters and digits in a row are one word, so "a1" never claims the "3a1f2b" of a gadget's serial. The
+// edge of the name stands for a separator.
+function isWordBoundary(leftKindCode: string | undefined, rightKindCode: string | undefined): boolean {
+  if (leftKindCode === undefined || rightKindCode === undefined) return true
+  if (leftKindCode === KIND_CODES.separator || rightKindCode === KIND_CODES.separator) return true
+  if (leftKindCode === KIND_CODES.scriptless || rightKindCode === KIND_CODES.scriptless) return false
+
+  return leftKindCode !== rightKindCode
+}
+
+function characterKindOf(character: string): CharacterKind {
+  return CHARACTER_KINDS.find(([, pattern]) => pattern.test(character))?.[0] ?? 'separator'
 }
 
 // A rule with no field would claim every device on the network, so it is as unreadable as a wrong one.
@@ -98,6 +187,12 @@ function discoveryRuleOf(raw: unknown): AdapterDiscoveryRule | null {
   return entries.every(isReadableCondition) ? Object.fromEntries(entries) : null
 }
 
+// A word with nothing but separators or invisible characters would claim every name holding them, such
+// as every ".local" host for a word ".". A word opening on a combining mark would quietly match
+// nothing, because in a name the mark belongs to the character before it.
 function isReadableCondition([field, word]: [string, unknown]): boolean {
-  return Object.hasOwn(READABLE_FIELDS, field) && typeof word === 'string' && word !== ''
+  if (!Object.hasOwn(READABLE_FIELDS, field) || typeof word !== 'string') return false
+  const wantedText = comparableWord(word)
+
+  return LETTER_OR_DIGIT.test(wantedText) && !OPENING_MARK.test(wantedText)
 }

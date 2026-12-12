@@ -9,6 +9,15 @@
 - The same rules also tell the app whether a device on the network is a printer at all, so a new
   kind of printer shows in the scan without a new app release. A service rule matches any service
   the device announced, so a printer that shows its web page first is still recognized.
+- A rule matches whole words only, so a rule for "ender" never claims a WiFi extender. A word ends at a
+  space or a sign, or where Latin letters meet another script, a digit staying with the letters of
+  its own word ("A1" is a word in "拓竹A1打印机"). Letters and digits in a row are one word, so
+  "Ender3" does not match "ender", "Voron 2.4r2" does not match "voron 2.4" and a gadget's "3a1f2b"
+  never matches "a1"; names run together, such as "vorontrident", do not match "voron": write the
+  rule for the whole name, also in a script written without spaces ("创想" does not match
+  "创想三维"). Invisible characters, such as a soft hyphen, are ignored, and any kind of space, the
+  zero-width space of Thai included, counts as a space. A rule word with no letter or digit, or one
+  that opens on a combining mark, refuses the adapter.
 - A failing gate now shows each failed check's output exactly as the check wrote it. Before, a
   backslash in that output turned into a line break or a tab, and a `\c` cut off the rest of the
   report.
