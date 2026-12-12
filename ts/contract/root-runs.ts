@@ -4,8 +4,9 @@
 // the rule the daemon keeps such a plugin's files root's by. A service with no `runas` (or `root`) runs
 // as root, a kernel module is loaded by root, the older `start` and `stop` commands are run as root, a
 // link into an init.d folder is a boot script, a link into a system folder (a udev rule, a program on
-// root's path, a cron table) is read or run by root, and so is a `system-bin` program, in any of its
-// variants. A web interface module (`ui-module`) is not: the browser runs it, and the printer serves it
+// root's path, a cron table) is read or run by root, and so is a placed `system-bin` program, a
+// `kernel-module` (root loads it at boot) or a `web-location` (the root web server reads it), in any of
+// their variants. A web interface module (`ui-module`) is not: the browser runs it, and the printer serves it
 // as the Klipper user. A link target is judged where it lands, its `..` steps resolved first. A folder
 // above a system folder holds it, and a target that steps above its start or is not a full path could
 // land anywhere, so both count as read by root too. A target that opens on a layout name, such as
@@ -17,7 +18,7 @@ import { isJsonRecord, type JsonRecord } from './json-record.js'
 import { declaresRoot } from './runas.js'
 
 const INIT_D_FOLDER = 'init.d'
-const SYSTEM_BIN_CLASS = 'system-bin'
+const ROOT_READ_CLASSES = new Set(['system-bin', 'kernel-module', 'web-location'])
 const PARENT_FOLDER = '..'
 const LAYOUT_NAME_SIGN = '$'
 const ROOT_READ_FOLDERS = ['etc', 'usr', 'bin', 'sbin', 'lib', 'lib64', 'boot', 'root', 'var/spool/cron'].map(
@@ -78,9 +79,9 @@ function linksWhereRootReads(links: readonly JsonRecord[]): boolean {
   return links.some((link) => typeof link.to === 'string' && isReadByRoot(link.to))
 }
 
-function placesASystemProgram(placements: readonly JsonRecord[]): boolean {
+function placesWhatRootReads(placements: readonly JsonRecord[]): boolean {
   const placedClasses = placements.flatMap((placement) => [placement, ...recordsIn(placement.variants)])
-  return placedClasses.some((placed) => placed.class === SYSTEM_BIN_CLASS)
+  return placedClasses.some((placed) => typeof placed.class === 'string' && ROOT_READ_CLASSES.has(placed.class))
 }
 
 export function rootRunsPluginFiles(manifest: unknown): boolean {
@@ -93,6 +94,6 @@ export function rootRunsPluginFiles(manifest: unknown): boolean {
     holdsSomething(install.start) ||
     holdsSomething(plugin.stop) ||
     linksWhereRootReads(recordsIn(install.symlinks)) ||
-    placesASystemProgram(recordsIn(install.place))
+    placesWhatRootReads(recordsIn(install.place))
   )
 }
