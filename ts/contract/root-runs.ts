@@ -5,11 +5,14 @@
 // as root, a kernel module is loaded by root, the older `start` and `stop` commands are run as root, a
 // link into an init.d folder is a boot script, a link into a system folder (a udev rule, a program on
 // root's path, a cron table) is read or run by root, and so is a `system-bin` program, in any of its
-// variants. A folder above a system folder holds it, and a target that steps up with `..` or is not a
-// full path could land anywhere, so both count as read by root too. A target that opens on a layout
-// name, such as `$BESPOK3D`, is judged by its init.d folder only: the printer fills the name in and
-// judges the rest. The Python half (`bespok3d_contract.root_runs`) holds the same rule, and
-// `vectors/runas/root-runs.json` holds both halves to it.
+// variants. A web interface module (`ui-module`) is not: the browser runs it, and the printer serves it
+// as the Klipper user. A link target is judged where it lands, its `..` steps resolved first. A folder
+// above a system folder holds it, and a target that steps above its start or is not a full path could
+// land anywhere, so both count as read by root too. A target that opens on a layout name, such as
+// `$BESPOK3D`, is judged by its init.d folder only, `$BESPOK3D/etc/init.d` and the folders above it
+// included: the printer fills the name in and judges the rest. The Python half
+// (`bespok3d_contract.root_runs`) holds the same rule, and `vectors/runas/root-runs.json` holds both
+// halves to it.
 import { isJsonRecord, type JsonRecord } from './json-record.js'
 import { declaresRoot } from './runas.js'
 
@@ -17,7 +20,10 @@ const INIT_D_FOLDER = 'init.d'
 const SYSTEM_BIN_CLASS = 'system-bin'
 const PARENT_FOLDER = '..'
 const LAYOUT_NAME_SIGN = '$'
-const ROOT_READ_FOLDERS = ['/etc', '/usr', '/bin', '/sbin', '/lib', '/lib64', '/boot', '/root', '/var/spool/cron']
+const ROOT_READ_FOLDERS = ['etc', 'usr', 'bin', 'sbin', 'lib', 'lib64', 'boot', 'root', 'var/spool/cron'].map(
+  (folder) => folder.split('/'),
+)
+const LAYOUT_BOOT_FOLDER = ['$BESPOK3D', 'etc', INIT_D_FOLDER]
 
 function sectionOf(value: unknown): JsonRecord {
   return isJsonRecord(value) ? value : {}
@@ -34,24 +40,38 @@ function holdsSomething(value: unknown): boolean {
   return Boolean(value)
 }
 
-function pathSegments(path: string): string[] {
-  return path.split('/').filter((segment) => segment !== '' && segment !== '.')
+// The segments of a full path or a layout-named one, its `.` and `..` steps resolved. A `..` above `/`
+// stays at `/`, as Linux resolves it; one above the layout name is null: where it lands is unknown.
+function resolvedSegments(target: string): string[] | null {
+  const written = target.split('/').filter((segment) => segment !== '' && segment !== '.')
+  const start = target.startsWith(LAYOUT_NAME_SIGN) ? written.slice(0, 1) : []
+  return written.slice(start.length).reduce<string[] | null>(
+    (resolved, segment) => resolvedStep(resolved, segment, start.length),
+    start,
+  )
 }
 
-function liesIn(target: string, folder: string): boolean {
-  const targetSegments = pathSegments(target)
-  return pathSegments(folder).every((segment, index) => targetSegments[index] === segment)
+function resolvedStep(resolved: string[] | null, segment: string, anchorLength: number): string[] | null {
+  if (resolved === null) return null
+  if (segment !== PARENT_FOLDER) return [...resolved, segment]
+  if (resolved.length > anchorLength) return resolved.slice(0, -1)
+  return anchorLength === 0 ? resolved : null
 }
 
-function holds(folder: string, target: string): boolean {
-  return liesIn(target, folder) || liesIn(folder, target)
+function startsWith(segments: readonly string[], prefix: readonly string[]): boolean {
+  return prefix.every((segment, index) => segments[index] === segment)
+}
+
+function holds(folder: readonly string[], target: readonly string[]): boolean {
+  return startsWith(target, folder) || startsWith(folder, target)
 }
 
 function isReadByRoot(target: string): boolean {
-  const segments = pathSegments(target)
-  if (segments.includes(INIT_D_FOLDER) || segments.includes(PARENT_FOLDER)) return true
-  if (target.startsWith(LAYOUT_NAME_SIGN)) return false
-  return !target.startsWith('/') || ROOT_READ_FOLDERS.some((folder) => holds(folder, target))
+  const opensOnLayoutName = target.startsWith(LAYOUT_NAME_SIGN)
+  const segments = opensOnLayoutName || target.startsWith('/') ? resolvedSegments(target) : null
+  if (segments === null || segments.includes(INIT_D_FOLDER)) return true
+  if (opensOnLayoutName) return holds(LAYOUT_BOOT_FOLDER, segments)
+  return ROOT_READ_FOLDERS.some((folder) => holds(folder, segments))
 }
 
 function linksWhereRootReads(links: readonly JsonRecord[]): boolean {

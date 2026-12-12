@@ -38,8 +38,11 @@
 - Whether root runs anything a plugin ships now lives here too: a service with no user, a kernel
   module, a start or stop command, a boot script, a file in a system folder such as a udev rule, or a
   program on root's own path. The store can show the root permission for each of them, not only for
-  root services. A link to a folder that holds a system folder, one that steps up with `..`, and one
-  that is not a full path count too, since they could land in a system folder.
+  root services. A link to a folder that holds a system folder, one that steps up out of where it
+  starts, and one that is not a full path count too, since they could land in a system folder. A
+  link is judged where it lands, so one that steps back into the Klipper user's home is not root's,
+  and a link at the Bespok3d `etc` folder, or the Bespok3d folder itself, counts, since it holds the
+  boot scripts. A web interface module is not root's: the browser runs it.
 - The printer's refusals now live here, for the daemon and the app: the kinds of refusal, and a code
   with the plugin or service names for each sentence the printer says. The app writes the sentence
   in the user's language from the code, and shows the printer's English sentence only for a code it

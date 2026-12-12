@@ -6,12 +6,15 @@ It is the root permission the store shows before install, and the rule the daemo
 plugin's files root's by. A service with no ``runas`` (or ``root``) runs as root, a kernel module is
 loaded by root, the older ``start`` and ``stop`` commands are run as root, a link into an init.d
 folder is a boot script, a link into a system folder (a udev rule, a program on root's path, a cron
-table) is read or run by root, and so is a ``system-bin`` program, in any of its variants. A folder
-above a system folder holds it, and a target that steps up with ``..`` or is not a full path could
+table) is read or run by root, and so is a ``system-bin`` program, in any of its variants. A web
+interface module (``ui-module``) is not: the browser runs it, and the printer serves it as the
+Klipper user. A link target is judged where it lands, its ``..`` steps resolved first. A folder
+above a system folder holds it, and a target that steps above its start or is not a full path could
 land anywhere, so both count as read by root too. A target that opens on a layout name, such as
-``$BESPOK3D``, is judged by its init.d folder only: the printer fills the name in and judges the
-rest. The TypeScript half (``@bespok3d/contract``) holds the same rule, and
-``vectors/runas/root-runs.json`` holds both halves to it.
+``$BESPOK3D``, is judged by its init.d folder only, ``$BESPOK3D/etc/init.d`` and the folders above
+it included: the printer fills the name in and judges the rest. The TypeScript half
+(``@bespok3d/contract``) holds the same rule, and ``vectors/runas/root-runs.json`` holds both halves
+to it.
 """
 
 from collections.abc import Mapping, Sequence
@@ -23,9 +26,11 @@ INIT_D_FOLDER = "init.d"
 SYSTEM_BIN_CLASS = "system-bin"
 PARENT_FOLDER = ".."
 LAYOUT_NAME_SIGN = "$"
-ROOT_READ_FOLDERS = (
-    "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/root", "/var/spool/cron",
+ROOT_READ_FOLDERS = tuple(
+    folder.split("/")
+    for folder in ("etc", "usr", "bin", "sbin", "lib", "lib64", "boot", "root", "var/spool/cron")
 )
+LAYOUT_BOOT_FOLDER = ["$BESPOK3D", "etc", INIT_D_FOLDER]
 
 
 def _section_of(value: object) -> Mapping[str, object]:
@@ -36,26 +41,45 @@ def _list_of(value: object) -> Sequence[object]:
     return value if isinstance(value, list) else []
 
 
-def _path_segments(path: str) -> list[str]:
-    return [segment for segment in path.split("/") if segment not in ("", ".")]
+def _resolved_segments(target: str) -> list[str] | None:
+    """The segments of a full path or a layout-named one, its ``.`` and ``..`` steps resolved.
+
+    A ``..`` above ``/`` stays at ``/``, as Linux resolves it; one above the layout name is None:
+    where it lands is unknown.
+    """
+    written = [segment for segment in target.split("/") if segment not in ("", ".")]
+    anchor = written[:1] if target.startswith(LAYOUT_NAME_SIGN) else []
+    resolved: list[str] | None = list(anchor)
+    for segment in written[len(anchor):]:
+        resolved = _resolved_step(resolved, segment, len(anchor))
+    return resolved
 
 
-def _lies_in(target: str, folder: str) -> bool:
-    folder_segments = _path_segments(folder)
-    return _path_segments(target)[: len(folder_segments)] == folder_segments
+def _resolved_step(
+    resolved: list[str] | None, segment: str, anchor_length: int
+) -> list[str] | None:
+    if resolved is None:
+        return None
+    if segment != PARENT_FOLDER:
+        return [*resolved, segment]
+    if len(resolved) > anchor_length:
+        return resolved[:-1]
+    return resolved if anchor_length == 0 else None
 
 
-def _holds(folder: str, target: str) -> bool:
-    return _lies_in(target, folder) or _lies_in(folder, target)
+def _holds(folder: list[str], target: list[str]) -> bool:
+    return target[: len(folder)] == folder or folder[: len(target)] == target
 
 
 def is_read_by_root(target: str) -> bool:
-    segments = _path_segments(target)
-    if INIT_D_FOLDER in segments or PARENT_FOLDER in segments:
+    opens_on_layout_name = target.startswith(LAYOUT_NAME_SIGN)
+    absolute = opens_on_layout_name or target.startswith("/")
+    segments = _resolved_segments(target) if absolute else None
+    if segments is None or INIT_D_FOLDER in segments:
         return True
-    if target.startswith(LAYOUT_NAME_SIGN):
-        return False
-    return not target.startswith("/") or any(_holds(folder, target) for folder in ROOT_READ_FOLDERS)
+    if opens_on_layout_name:
+        return _holds(LAYOUT_BOOT_FOLDER, segments)
+    return any(_holds(folder, segments) for folder in ROOT_READ_FOLDERS)
 
 
 def _links_where_root_reads(links: Sequence[object]) -> bool:

@@ -32,6 +32,12 @@
     {"label": "a link with a relative target", "manifest": {"install": {"symlinks": [{"from": "x", "to": "etc/x"}]}}, "root_runs": true},
     {"label": "a link into a layout folder's init.d", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc/init.d/S50agent"}]}}, "root_runs": true},
     {"label": "a Klipper config file in a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/agent.cfg"}]}}, "root_runs": false},
-    {"label": "a folder in the user's home that holds no system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava"}]}}, "root_runs": false}
+    {"label": "a folder in the user's home that holds no system folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava"}]}}, "root_runs": false},
+    {"label": "a link that steps back into the user's home", "manifest": {"install": {"symlinks": [{"from": "x", "to": "/home/lava/../lava/fluidd"}]}}, "root_runs": false},
+    {"label": "a link at the layout's etc folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc"}]}}, "root_runs": true},
+    {"label": "a link at the layout folder itself", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D"}]}}, "root_runs": true},
+    {"label": "a link that steps into the layout's etc folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/usr/../etc"}]}}, "root_runs": true},
+    {"label": "a link that steps back within a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/x/../agent.cfg"}]}}, "root_runs": false},
+    {"label": "a web interface module", "manifest": {"install": {"place": [{"src": "files/ui/x.mjs", "class": "ui-module"}]}}, "root_runs": false}
   ]
 }
