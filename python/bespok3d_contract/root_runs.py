@@ -12,10 +12,11 @@ web interface module (``ui-module``) is not: the browser runs it, and the printe
 Klipper user. A link target is judged where it lands, its ``..`` steps resolved first. A folder
 above a system folder holds it, and a target that steps above its start or is not a full path could
 land anywhere, so both count as read by root too. A target that opens on a layout name, such as
-``$BESPOK3D``, is judged by its init.d folder only, ``$BESPOK3D/etc/init.d`` and the folders above
-it included: the printer fills the name in and judges the rest. The TypeScript half
-(``@bespok3d/contract``) holds the same rule, and ``vectors/runas/root-runs.json`` holds both halves
-to it.
+``$BESPOK3D``, is judged by the Bespok3d folders root runs or reads: its ``etc`` (boot scripts and
+web server settings), ``bin``, ``sbin``, ``lib``, Python environments and the daemon's own code in
+``var/lib/daemon``, and the folders above them; the printer fills the name in and judges the rest.
+The TypeScript half (``@bespok3d/contract``) holds the same rule, and ``vectors/runas/root-
+runs.json`` holds both halves to it.
 """
 
 from collections.abc import Mapping, Sequence
@@ -31,7 +32,10 @@ ROOT_READ_FOLDERS = tuple(
     folder.split("/")
     for folder in ("etc", "usr", "bin", "sbin", "lib", "lib64", "boot", "root", "var/spool/cron")
 )
-LAYOUT_BOOT_FOLDER = ["$BESPOK3D", "etc", INIT_D_FOLDER]
+LAYOUT_ROOT_FOLDERS = tuple(
+    ["$BESPOK3D", *folder.split("/")]
+    for folder in ("bin", "sbin", "etc", "lib", "venv", "venv-plugins", "var/lib/daemon")
+)
 
 
 def _section_of(value: object) -> Mapping[str, object]:
@@ -79,7 +83,7 @@ def is_read_by_root(target: str) -> bool:
     if segments is None or INIT_D_FOLDER in segments:
         return True
     if opens_on_layout_name:
-        return _holds(LAYOUT_BOOT_FOLDER, segments)
+        return any(_holds(folder, segments) for folder in LAYOUT_ROOT_FOLDERS)
     return any(_holds(folder, segments) for folder in ROOT_READ_FOLDERS)
 
 

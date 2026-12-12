@@ -42,7 +42,9 @@
   starts, and one that is not a full path count too, since they could land in a system folder. A
   link is judged where it lands, so one that steps back into the Klipper user's home is not root's,
   and a link at the Bespok3d `etc` folder, or the Bespok3d folder itself, counts, since it holds the
-  boot scripts. A web server location block counts, since the web server reads it as root, and so
+  boot scripts. A link into any Bespok3d folder root runs or reads counts too: its programs,
+  libraries, Python environments, web server settings and the daemon's own code. A web server
+  location block counts, since the web server reads it as root, and so
   does a placed kernel module, since root loads it. A web interface module is not root's: the browser
   runs it.
 - The printer's refusals now live here, for the daemon and the app: the kinds of refusal, and a code

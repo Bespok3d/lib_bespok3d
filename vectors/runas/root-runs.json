@@ -40,6 +40,11 @@
     {"label": "a link at the layout's etc folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc"}]}}, "root_runs": true},
     {"label": "a link at the layout folder itself", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D"}]}}, "root_runs": true},
     {"label": "a link that steps into the layout's etc folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/usr/../etc"}]}}, "root_runs": true},
+    {"label": "a link into the layout's web server settings", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/etc/nginx/locations/x"}]}}, "root_runs": true},
+    {"label": "a link into the layout's programs", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/bin/x"}]}}, "root_runs": true},
+    {"label": "a link into the daemon's own code", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/lib/daemon/x"}]}}, "root_runs": true},
+    {"label": "a link at the folder that holds the daemon's code", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/lib"}]}}, "root_runs": true},
+    {"label": "a link into a plugin's data folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D/var/lib/cam/x"}]}}, "root_runs": false},
     {"label": "a link that steps back within a layout folder", "manifest": {"install": {"symlinks": [{"from": "x", "to": "$BESPOK3D_KLIPPER/x/../agent.cfg"}]}}, "root_runs": false},
     {"label": "a web interface module", "manifest": {"install": {"place": [{"src": "files/ui/x.mjs", "class": "ui-module"}]}}, "root_runs": false}
   ]
