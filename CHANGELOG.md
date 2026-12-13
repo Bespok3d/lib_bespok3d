@@ -2,6 +2,11 @@
 
 ## 0.2.0
 
+- The workflow check now refuses any outside action that is not pinned to an exact commit, not only
+  the org's own, in the workflows and in the repo's own actions. A moved tag such as
+  `actions/checkout@v7` can no longer change what a release runs. A repo that takes this version
+  must pin its actions first, or its gate fails. The PyPI publish step is pinned to an exact commit
+  too.
 - An adapter now says itself how the app recognizes its printer on the network, in the `discovery`
   list of its manifest. The app reads that list from every adapter it holds, so a new kind of printer
   is offered the right adapter without a new app release. A broken list refuses the adapter, here in

@@ -4,13 +4,17 @@
 // every repo can run this suite with the runtime its gate already requires.
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { violationsInWorkflow } from './workflow-pinning-detector.mjs'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { scan, violationsInWorkflow } from './workflow-pinning-detector.mjs'
 
 function rulesFired(text, path) {
   return violationsInWorkflow(text, path).map((hit) => hit.rule)
 }
 
 const PINNED_SHA = '66509afcc88b13f911e252ebede80ac04c13f6bd'
+const CHECKOUT_SHA = '3d3c42e5aac5ba805825da76410c181273ba90b1'
 
 const RELEASE_PINNED = `name: build-and-release
 on:
@@ -41,7 +45,7 @@ on:
 jobs:
   assemble:
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@${CHECKOUT_SHA} # v7.0.1
         with:
           repository: Bespok3d/b3-builder
           ref: ${PINNED_SHA}  # main @ 2026-07-19
@@ -59,6 +63,54 @@ describe('workflow pinning: CI holding the signing key runs only pinned code', (
     const floating = RELEASE_PINNED.replace(`b3-builder@${PINNED_SHA}  # main @ 2026-07-19`, 'b3-builder@main')
 
     assert.deepEqual(rulesFired(floating, 'release.yml'), ['mutable-action-ref'])
+  })
+
+  it('flags a third-party action on a moving tag, which whoever moves the tag controls', () => {
+    const tagged = `      - uses: actions/checkout@v7\n`
+
+    assert.deepEqual(rulesFired(tagged, 'release.yml'), ['mutable-action-ref'])
+  })
+
+  it('flags a quoted third-party action on a moving branch', () => {
+    const quoted = `      - uses: 'pypa/gh-action-pypi-publish@release/v1'\n`
+
+    assert.deepEqual(rulesFired(quoted, 'release.yml'), ['mutable-action-ref'])
+  })
+
+  it('passes a third-party action pinned by commit with its version as a comment', () => {
+    assert.deepEqual(rulesFired(`      - uses: actions/checkout@${CHECKOUT_SHA} # v7.0.1\n`, 'release.yml'), [])
+  })
+
+  it('passes a docker action pinned by image digest', () => {
+    assert.deepEqual(rulesFired(`      - uses: docker://ghcr.io/owner/image@sha256:${'a'.repeat(64)}\n`, 'release.yml'), [])
+  })
+
+  it('flags a docker action on a moving image tag', () => {
+    assert.deepEqual(rulesFired('      - uses: docker://ghcr.io/owner/image:latest\n', 'release.yml'), ['mutable-action-ref'])
+  })
+
+  it('reads a uses key only, never the words inside a comment or a script', () => {
+    const mentions = '      # was: uses: actions/checkout@v4\n        run: echo "uses: me@main"\n'
+
+    assert.deepEqual(rulesFired(mentions, 'release.yml'), [])
+  })
+
+  it('reads a uses key written as a flow mapping', () => {
+    assert.deepEqual(rulesFired(`      - {uses: actions/checkout@${CHECKOUT_SHA}}\n`, 'release.yml'), [])
+  })
+
+  it('scans composite actions, which run inside the job that calls them', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'pinning-'))
+    mkdirSync(join(repo, '.github/actions/core'), { recursive: true })
+    writeFileSync(join(repo, 'action.yml'), '    - uses: actions/setup-node@v7\n')
+    writeFileSync(join(repo, '.github/actions/core/action.yaml'), '    - uses: docker/setup-buildx-action@v4\n')
+    writeFileSync(join(repo, 'notes.yml'), '    - uses: actions/checkout@v7\n')
+
+    assert.deepEqual(scan([repo]).map((hit) => hit.detail).sort(), ['actions/setup-node@v7', 'docker/setup-buildx-action@v4'])
+  })
+
+  it('passes a local action or workflow, which runs the commit already checked out', () => {
+    assert.deepEqual(rulesFired('    uses: ./.github/workflows/pr-gate.yml\n      - uses: ./.github/actions/core\n', 'release.yml'), [])
   })
 
   it('flags a nested org action ref, not just the repo root action', () => {
@@ -94,11 +146,11 @@ describe('workflow pinning: CI holding the signing key runs only pinned code', (
   })
 
   it('does not confuse a sibling step ref with the checkout it belongs to', () => {
-    const refOnAnotherStep = `      - uses: actions/checkout@v4
+    const refOnAnotherStep = `      - uses: actions/checkout@${CHECKOUT_SHA} # v7.0.1
         with:
           repository: Bespok3d/b3-builder
           path: b3-builder
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@${CHECKOUT_SHA} # v7.0.1
         with:
           ref: ${PINNED_SHA}
 `

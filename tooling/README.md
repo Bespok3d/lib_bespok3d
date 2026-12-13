@@ -76,7 +76,8 @@ the defaults. A path that does not exist is skipped, so a gate can name an optio
 conditional.
 
 **`workflow-pinning-detector.mjs`** fails on a workflow that lets mutable code near the org signing
-key: an unpinned org action or cross-repo checkout, a secret in a `pr-build.yml`, a
+key: an action (the org's or anyone's) not pinned to a commit SHA, an unpinned cross-repo
+checkout, a secret in a `pr-build.yml`, a
 `pull_request`-triggered `release.yml`. Each repo scans its own checkout:
 
 ```sh

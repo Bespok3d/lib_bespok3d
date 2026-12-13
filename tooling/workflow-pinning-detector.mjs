@@ -9,21 +9,28 @@
 //
 // A release run has the signing key in scope, so everything it executes must be pinned to an immutable
 // commit. A floating `@main` means whoever can push to b3-builder or main-index changes what every
-// release run executes, key included. This guard fails the gate on the three ways that closure rots:
+// release run executes, key included, and a moving tag such as `actions/checkout@v7` hands the same
+// power to whoever can move that tag. This guard fails the gate on the three ways that closure rots:
 //
-//   1. an org-action `uses:` ref, or a cross-repo checkout of a `Bespok3d/*` repository, that is not a
-//      40-hex commit SHA;
+//   1. an action `uses:` ref (the org's or anyone's) that is not a 40-hex commit SHA (a `docker://`
+//      action needs an `@sha256:` image digest instead), or a cross-repo checkout of a `Bespok3d/*`
+//      repository whose `ref:` is not one;
 //   2. a `secrets.` reference in a pr-build.yml (a PR-triggered run must never hold a secret);
 //   3. a `pull_request` or `pull_request_target` trigger on a release.yml (publishing stays push-only).
 //
 // KNOWN AND ACCEPTED LIMITATION: this protects the checkout, not GitHub's side. Repo-side enforcement
 // (branch protection, a required check inside each plugin repo) is a go-public item, not this guard.
 //
+// It reads the workflows and the composite actions (`action.yml` at the root and under `.github/actions`),
+// since a composite action runs inside the job that calls it, key included.
+//
 // A repo with no `.github/workflows` is a PASS, not an error.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { relative } from 'node:path'
 
 const isCommitSha = (ref) => /^[0-9a-f]{40}$/.test(ref)
+const isYaml = (name) => name.endsWith('.yml') || name.endsWith('.yaml')
+const isActionFile = (name) => /(^|\/)action\.ya?ml$/.test(name)
 const indentOf = (line) => line.length - line.trimStart().length
 const isReleaseWorkflow = (path) => path.endsWith('release.yml')
 const isPrBuildWorkflow = (path) => path.endsWith('pr-build.yml')
@@ -56,16 +63,23 @@ function triggerBlock(lines) {
   return lines.slice(start, start + 1 + nestedCount).map((line, offset) => ({ line, index: start + offset }))
 }
 
+// A local `./` action or workflow carries no `@ref`: it runs the commit already checked out. A docker
+// action is immutable only by image digest; anything else only by commit SHA.
+function isPinnedAction(reference) {
+  if (reference.startsWith('./')) return true
+  if (reference.startsWith('docker://')) return /@sha256:[0-9a-f]{64}$/.test(reference)
+
+  return isCommitSha(reference.split('@')[1] ?? '')
+}
+
 // Every pinning violation in one workflow file. `path` decides which per-file rules apply.
 export function violationsInWorkflow(text, path) {
   const lines = text.split('\n')
   const at = (index, rule, detail) => ({ line: index + 1, rule, detail })
-  // GitHub resolves owner names case-insensitively, so `bespok3d/b3-builder@main` is the same mutable
-  // action as `Bespok3d/...`. Match it the way GitHub would, or the gate has a one-keystroke bypass.
   const floatingUses = lines.flatMap((line, index) => {
-    const used = line.match(/uses:\s*(Bespok3d\/\S+?)@(\S+)/i)
+    const used = line.match(/^\s*(?:-\s+)?['"]?uses['"]?:\s*['"]?([^\s'"}]+)/)
 
-    return used && !isCommitSha(used[2]) ? [at(index, 'mutable-action-ref', `${used[1]}@${used[2]}`)] : []
+    return used && !isPinnedAction(used[1]) ? [at(index, 'mutable-action-ref', used[1])] : []
   })
   const floatingCheckouts = lines.flatMap((line, index) => {
     const checkedOut = line.match(/repository:\s*['"]?(Bespok3d\/[^'"\s]+)/i)
@@ -82,11 +96,18 @@ export function violationsInWorkflow(text, path) {
   return [...floatingUses, ...floatingCheckouts, ...secretsInPreview, ...prTriggeredRelease]
 }
 
-function workflowFilesIn(repoDir) {
-  const dir = `${repoDir}/.github/workflows`
+function yamlFilesIn(dir, recursive) {
   if (!existsSync(dir) || !statSync(dir).isDirectory()) return []
 
-  return readdirSync(dir).filter((name) => name.endsWith('.yml') || name.endsWith('.yaml')).map((name) => `${dir}/${name}`)
+  return readdirSync(dir, { recursive }).filter(isYaml).map((name) => `${dir}/${name}`)
+}
+
+function workflowFilesIn(repoDir) {
+  const workflows = yamlFilesIn(`${repoDir}/.github/workflows`, false)
+  const composites = yamlFilesIn(`${repoDir}/.github/actions`, true).filter(isActionFile)
+  const rootAction = yamlFilesIn(repoDir, false).filter(isActionFile)
+
+  return [...workflows, ...composites, ...rootAction]
 }
 
 export function scan(repoDirs) {
@@ -107,7 +128,7 @@ function main(repoDirs) {
 
     return 1
   }
-  console.log('workflow pinning: all org-action refs and cross-repo checkouts pinned to commit SHAs.')
+  console.log('workflow pinning: all action refs and cross-repo checkouts pinned to commit SHAs or image digests.')
 
   return 0
 }
