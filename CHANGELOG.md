@@ -72,6 +72,10 @@
   A refusal followed by more text, such as the rest of a log, still reads as the refusal.
   An app that reads coded refusals says so with a header; an older app, which does not, gets the
   printer's English sentence alone, never the code.
+- Each reason the adapter manifest check refuses an adapter now comes with a code and the step or
+  SDK version it names, next to the English sentence, so the app can say it in the user's language.
+  A missing SDK version, or one that is not a whole number, now reads as unreadable instead of as
+  "needs adapter SDK undefined".
 
 ## 0.1.7
 

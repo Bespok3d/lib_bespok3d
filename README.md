@@ -40,7 +40,7 @@ lib_bespok3d/
       context.ts          the step context fields allowed into the sandbox (runtime)
       runner.ts           serveAdapter: the client side of the port (runtime)
       metadata.ts         the manifest's adapter description, read and checked (runtime)
-      manifest.ts         the rules an adapter manifest must meet before the app runs it (runtime)
+      manifest.ts         the rules an adapter manifest must meet before the app runs it; each refusal carries a code and its params (runtime)
       discovery.ts        the manifest's discovery rules: which adapter a found device matches, and whether it is surely a printer (runtime)
       comparable-text.ts  text as discovery compares it: compatibility form, full case folding, no .local on a host or a service (runtime)
       whole-word.ts       whether a word sits whole in a field: script changes split words, a revision suffix stays with its version (runtime)

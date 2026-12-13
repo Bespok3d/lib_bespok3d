@@ -4,7 +4,8 @@
 // app refusing a package at load and the adapters repo checking a pull request agree on what passes.
 // The signature, the files list, title and fingerprint are not here: the release build adds them, so
 // only the app can check them, on the built package.
-// Each problem reads as the end of "the adapter <name> ...", the sentence the app refuses with.
+// Each problem carries a code and its parameters, so the app writes the refusal in the user's
+// language, and the English end of "the adapter <name> ...", which the adapters repo prints.
 import { adapterDiscoveryOf } from './discovery.js'
 import type { AdapterDiscoveryRule } from './discovery.js'
 import { adapterMetadataOf, unservedStepId } from './metadata.js'
@@ -22,15 +23,37 @@ export interface CheckedAdapterManifest {
   discovery: readonly AdapterDiscoveryRule[]
 }
 
-export type AdapterManifestCheck = { problem: string } | { checked: CheckedAdapterManifest }
+export const ADAPTER_MANIFEST_PROBLEM_CODES = [
+  'unreadable_manifest',
+  'not_an_adapter',
+  'no_client',
+  'unreadable_sdk',
+  'unsupported_sdk',
+  'unreadable_discovery',
+  'no_description',
+  'unserved_step',
+] as const
+
+export type AdapterManifestProblemCode = (typeof ADAPTER_MANIFEST_PROBLEM_CODES)[number]
+
+type NamelessProblemCode = Exclude<AdapterManifestProblemCode, 'unsupported_sdk' | 'unserved_step'>
+
+export type AdapterManifestProblem = { problem: string } & (
+  | { code: NamelessProblemCode; params: Record<string, never> }
+  | { code: 'unsupported_sdk'; params: { sdk: string } }
+  | { code: 'unserved_step'; params: { step: string } }
+)
+
+export type AdapterManifestCheck = AdapterManifestProblem | { checked: CheckedAdapterManifest }
 
 export function checkAdapterManifest(manifest: unknown): AdapterManifestCheck {
-  if (!isRecord(manifest)) return { problem: 'has an unreadable manifest' }
-  if (manifest.kind !== 'adapter') return { problem: 'package is not an adapter' }
-  if (!isPayloadPath(manifest.client)) return { problem: 'names no client bundle in its files' }
-  if (!isAdapterSdkSupported(manifest.sdk_version)) return { problem: `needs adapter SDK ${String(manifest.sdk_version)}, which this app cannot serve` }
+  if (!isRecord(manifest)) return namelessProblem('unreadable_manifest', 'has an unreadable manifest')
+  if (manifest.kind !== 'adapter') return namelessProblem('not_an_adapter', 'package is not an adapter')
+  if (!isPayloadPath(manifest.client)) return namelessProblem('no_client', 'names no client bundle in its files')
+  if (!Number.isInteger(manifest.sdk_version)) return namelessProblem('unreadable_sdk', 'has no readable adapter SDK version')
+  if (!isAdapterSdkSupported(manifest.sdk_version)) return unsupportedSdkProblem(String(manifest.sdk_version))
   const discovery = adapterDiscoveryOf(manifest.discovery)
-  if (!discovery) return { problem: 'has an unreadable discovery list' }
+  if (!discovery) return namelessProblem('unreadable_discovery', 'has an unreadable discovery list')
 
   return checkedDescription({ client: manifest.client, sdkVersion: Number(manifest.sdk_version), discovery }, manifest.adapter)
 }
@@ -41,9 +64,17 @@ function isPayloadPath(clientPath: unknown): clientPath is string {
 
 function checkedDescription(manifestFacts: Omit<CheckedAdapterManifest, 'metadata'>, adapterKey: unknown): AdapterManifestCheck {
   const metadata = adapterMetadataOf(adapterKey)
-  if (!metadata) return { problem: 'carries no readable adapter description' }
+  if (!metadata) return namelessProblem('no_description', 'carries no readable adapter description')
   const unservedId = unservedStepId(metadata)
-  if (unservedId !== undefined) return { problem: `names a step ${unservedId} its client does not serve` }
+  if (unservedId !== undefined) return { code: 'unserved_step', params: { step: unservedId }, problem: `names a step ${unservedId} its client does not serve` }
 
   return { checked: { ...manifestFacts, metadata } }
+}
+
+function unsupportedSdkProblem(sdk: string): AdapterManifestProblem {
+  return { code: 'unsupported_sdk', params: { sdk }, problem: `needs adapter SDK ${sdk}, which this app cannot serve` }
+}
+
+function namelessProblem(code: NamelessProblemCode, problem: string): AdapterManifestProblem {
+  return { code, params: {}, problem }
 }
