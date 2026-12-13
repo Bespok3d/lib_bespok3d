@@ -31,6 +31,7 @@ generated source.
 
 from .missing_setting import MISSING_SETTING_CODE, missing_setting_batch_reason
 from .refusal import (
+    CODED_REFUSALS_HEADER,
     REFUSAL_CODE_PARAMS,
     REFUSAL_KIND_BLOCKED,
     REFUSAL_KIND_CONFLICT,
@@ -62,6 +63,7 @@ from .runas import (
 )
 
 __all__ = [
+    "CODED_REFUSALS_HEADER",
     "MISSING_SETTING_CODE",
     "REFUSAL_CODE_PARAMS",
     "REFUSAL_KINDS",

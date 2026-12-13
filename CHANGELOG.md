@@ -70,6 +70,8 @@
   in the user's language from the code, and shows the printer's English sentence only for a code it
   does not know.
   A refusal followed by more text, such as the rest of a log, still reads as the refusal.
+  An app that reads coded refusals says so with a header; an older app, which does not, gets the
+  printer's English sentence alone, never the code.
 
 ## 0.1.7
 

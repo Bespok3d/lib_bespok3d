@@ -92,6 +92,7 @@ export {
   REFUSAL_PARAM_SHAPES,
   REFUSAL_CODE_PARAMS,
   REFUSAL_PREFIX,
+  CODED_REFUSALS_HEADER,
   isRefusalCode,
   isKnownRefusal,
   codedRefusal,

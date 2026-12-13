@@ -86,6 +86,10 @@ export type KnownRefusal = {
 
 export const REFUSAL_PREFIX = 'refusal: '
 
+// An app that reads coded refusals sends this header with every request. A request without it
+// comes from an older app, so the daemon sends it the English sentence alone instead.
+export const CODED_REFUSALS_HEADER = 'X-Bespok3d-Coded-Refusals'
+
 export function isRefusalCode(code: string): code is RefusalCode {
   return Object.hasOwn(REFUSAL_CODE_PARAMS, code)
 }

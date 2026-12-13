@@ -7,6 +7,7 @@ import {
   REFUSAL_KINDS,
   REFUSAL_PARAM_SHAPES,
   REFUSAL_PREFIX,
+  CODED_REFUSALS_HEADER,
   codedRefusal,
   decodedRefusal,
   isKnownRefusal,
@@ -29,6 +30,7 @@ describe('refusal kinds and codes', () => {
     expect(REFUSAL_CODE_PARAMS).toEqual(vectors.codes)
     expect(REFUSAL_PARAM_SHAPES).toEqual(vectors.shapes)
     expect(REFUSAL_PREFIX).toBe(vectors.prefix)
+    expect(CODED_REFUSALS_HEADER).toBe(vectors.header)
   })
 
   it('knows only the declared codes', () => {

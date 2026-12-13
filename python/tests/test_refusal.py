@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from bespok3d_contract import (
+    CODED_REFUSALS_HEADER,
     REFUSAL_CODE_PARAMS,
     REFUSAL_KINDS,
     REFUSAL_PARAM_SHAPES,
@@ -27,6 +28,7 @@ def test_the_codes_and_parameters_are_the_ones_the_app_reads() -> None:
     assert list(REFUSAL_CODE_PARAMS) == list(VECTORS["codes"])
     assert dict(REFUSAL_PARAM_SHAPES) == VECTORS["shapes"]
     assert REFUSAL_PREFIX == VECTORS["prefix"]
+    assert CODED_REFUSALS_HEADER == VECTORS["header"]
 
 
 @pytest.mark.parametrize("vector", VECTORS["encoded"], ids=lambda vector: vector["code"])

@@ -75,6 +75,10 @@ REFUSAL_CODE_PARAMS: Mapping[str, tuple[str, ...]] = MappingProxyType({
 
 REFUSAL_PREFIX = "refusal: "
 
+# An app that reads coded refusals sends this header with every request. A request without it
+# comes from an older app, so the daemon sends it the English sentence alone instead.
+CODED_REFUSALS_HEADER = "X-Bespok3d-Coded-Refusals"
+
 # A Python string holds a surrogate only when it is a lone one, such as a name read from "\ud800"
 # in a manifest. JSON.stringify writes it escaped, and it cannot be sent as UTF-8 raw.
 _LONE_SURROGATE = re.compile("[\ud800-\udfff]")

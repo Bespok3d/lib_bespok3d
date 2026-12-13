@@ -1,5 +1,6 @@
 {
   "prefix": "refusal: ",
+  "header": "X-Bespok3d-Coded-Refusals",
   "kinds": [
     "incompatible_pair",
     "blocked",
