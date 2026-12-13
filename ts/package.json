@@ -10,6 +10,9 @@
   },
   "homepage": "https://bespok3d.app/",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": {
       "types": "./dist/contract/index.d.ts",

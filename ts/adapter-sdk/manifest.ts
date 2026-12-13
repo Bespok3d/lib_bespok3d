@@ -19,7 +19,7 @@ export interface CheckedAdapterManifest {
   client: string
   sdkVersion: number
   metadata: AdapterMetadata
-  discovery: AdapterDiscoveryRule[]
+  discovery: readonly AdapterDiscoveryRule[]
 }
 
 export type AdapterManifestCheck = { problem: string } | { checked: CheckedAdapterManifest }

@@ -9,15 +9,31 @@
 - The same rules also tell the app whether a device on the network is a printer at all, so a new
   kind of printer shows in the scan without a new app release. A service rule matches any service
   the device announced, so a printer that shows its web page first is still recognized.
-- A rule matches whole words only, so a rule for "ender" never claims a WiFi extender. A word ends at a
-  space or a sign, or where Latin letters meet another script, a digit staying with the letters of
-  its own word ("A1" is a word in "拓竹A1打印机"). Letters and digits in a row are one word, so
-  "Ender3" does not match "ender", "Voron 2.4r2" does not match "voron 2.4" and a gadget's "3a1f2b"
-  never matches "a1"; names run together, such as "vorontrident", do not match "voron": write the
-  rule for the whole name, also in a script written without spaces ("创想" does not match
-  "创想三维"). Invisible characters, such as a soft hyphen, are ignored, and any kind of space, the
-  zero-width space of Thai included, counts as a space. A rule word with no letter or digit, or one
-  that opens on a combining mark, refuses the adapter.
+- A rule matches whole words only, so a rule for "ender" never claims a WiFi extender. A word ends at
+  a space, a sign, a symbol spelled as a word ("Ender™ 3" matches "ender") or a spacing accent ("´"),
+  or where one of the common scripts meets another; rarer scripts count as one. An accent typed on its
+  own, with no letter under it, stays in the word after it. A digit stays with the letters of its own
+  word ("A1" is a word in "拓竹A1打印机"). Chinese characters, Hiragana, Katakana and Hangul count as one
+  script, since Japanese and Korean mix them in one word. Letters and digits in a row are one word, so
+  "Ender3" does not match "ender" and a gadget's "3a1f2b" never matches "a1"; a revision stays with
+  the name before it, in a model or a host name, so "Voron 2.4r2" matches "voron 2.4". Between rules
+  naming the same fields the one whose words hold the other's wins, so a "voron 2.4r2" rule wins over
+  "voron 2.4", which wins over "voron". A broad rule beside the adapter's own rule refining it never
+  makes the adapter lose; a rival rule refining any of its rules does. Names run together, such as "vorontrident",
+  do not match "voron": write the rule for the whole name, also in a script written without spaces
+  ("创想" does not match "创想三维"). Case is folded fully ("straße" matches "STRASSE", "izmir" matches
+  "İZMİR", a final "ς" matches "σ"), full-width letters and ligatures read as plain letters, and an
+  accent matches whether it was typed as one letter or as a letter and a mark; the micro sign reads as
+  the Greek "μ", so "µEnder" matches "ender". The ".local" ending of a host or a service is not part
+  of it, so a rule "local" does not claim every device, and a host rule "u1.local" asks for the word
+  "u1". Invisible characters, such as a soft hyphen, are ignored, and any kind of space, the
+  zero-width space of Thai included, counts as a space. A rule word with no letter or digit, one that
+  opens on a combining mark, a host word that is only ".local", or a service word naming only
+  "_tcp", "_udp" or "local", such as "_tcp._udp", refuses the adapter, and so do more than 64 rules or a word longer than 64
+  characters, which would slow down every scan. A rule decides on the fields it names first: a rule
+  naming a model and a service wins over one naming only the model, before the words are compared.
+  A vendor, model, host or service longer than 255 characters matches no rule. The adapter SDK needs
+  Node 22 or later.
 - A failing gate now shows each failed check's output exactly as the check wrote it. Before, a
   backslash in that output turned into a line break or a tab, and a `\c` cut off the rest of the
   report.
