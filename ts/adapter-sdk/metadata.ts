@@ -26,10 +26,19 @@ export interface AdapterLifecycle {
   reboot: string[]
 }
 
+// How the app makes sure the SSH server it reaches is the printer. An adapter that names no check is
+// not checked. 'pin-at-enrollment': the key the printer shows at the first connection of its setup is
+// kept; every reconnection of that setup and every later connection must show that same key. It fits
+// a printer whose key, as shown when the setup starts, is the one it keeps once it is set up.
+export const SSH_HOST_KEY_CHECKS = ['pin-at-enrollment'] as const
+
+export type SshHostKeyCheck = (typeof SSH_HOST_KEY_CHECKS)[number]
+
 export interface AdapterMetadata {
   vendor: string
   description: string
   icon?: string
+  sshHostKeyCheck?: SshHostKeyCheck
   restartSeconds: number
   defaults: AdapterDefaults
   envVars: AdapterEnvVar[]
@@ -55,12 +64,13 @@ export function adapterMetadataOf(raw: unknown): AdapterMetadata | null {
   const defaults = defaultsOf(raw.defaults)
   const lifecycle = lifecycleOf(raw.lifecycle)
   const lists = listsOf(raw)
-  if (!defaults || !lifecycle || !lists) return null
+  if (!defaults || !lifecycle || !lists || namesUnknownHostKeyCheck(raw)) return null
 
   return {
     vendor: String(raw.vendor),
     description: String(raw.description),
     icon: typeof raw.icon === 'string' ? raw.icon : undefined,
+    sshHostKeyCheck: sshHostKeyCheckOf(raw.ssh_host_key_check),
     restartSeconds: raw.restart_seconds,
     defaults,
     jinniPackage: String(raw.jinni_package),
@@ -79,6 +89,16 @@ export function unservedStepId(metadata: AdapterMetadata): string | undefined {
   const lifecycleIds = Object.values(metadata.lifecycle).flat()
 
   return [...metadata.enrollSteps, ...lifecycleIds].find((stepId) => !servedIds.has(stepId))
+}
+
+// A check this app does not know is refused with the whole package: running the adapter unchecked
+// would drop the protection its author asked for.
+function namesUnknownHostKeyCheck(raw: Record<string, unknown>): boolean {
+  return raw.ssh_host_key_check !== undefined && !sshHostKeyCheckOf(raw.ssh_host_key_check)
+}
+
+function sshHostKeyCheckOf(raw: unknown): SshHostKeyCheck | undefined {
+  return SSH_HOST_KEY_CHECKS.find((check) => check === raw)
 }
 
 function hasText(raw: Record<string, unknown>, keys: string[]): boolean {

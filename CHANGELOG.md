@@ -39,6 +39,12 @@
   naming a model and a service wins over one naming only the model, before the words are compared.
   A vendor, model, host or service longer than 255 characters matches no rule. The adapter SDK needs
   Node 22 or later.
+- An adapter can now ask the app to check that the SSH server it reaches is really the printer, with
+  `ssh_host_key_check` in the `adapter` part of its manifest. The one check so far is
+  `pin-at-enrollment`: the app keeps the SSH key the printer shows at the first connection of its
+  setup, wants that same key every time the setup reconnects, and later refuses a connection that
+  shows another one, before it sends a password. An adapter that names no check is not checked, as
+  before. A check the app does not know refuses the adapter.
 - A failing gate now shows each failed check's output exactly as the check wrote it. Before, a
   backslash in that output turned into a line break or a tab, and a `\c` cut off the rest of the
   report.
