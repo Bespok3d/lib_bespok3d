@@ -43,11 +43,29 @@ def unknown_runas_declarations(services: Sequence[object]) -> list[object]:
 
 
 def declares_root(services: Sequence[object]) -> bool:
-    """True when at least one service asks for the root class: the permission shown before install.
+    """True when at least one service asks for the root class.
 
-    It reads the manifest only. A printer whose Klipper user is root runs a ``klipper`` service as
-    root too, and it holds only once ``unknown_runas_declarations`` found nothing."""
+    It reads the manifest only, and it holds only once ``unknown_runas_declarations`` found nothing.
+    A printer whose Klipper user is root runs a ``klipper`` service as root too: ``may_run_as_root``
+    counts that."""
     return ROOT_RUNAS_CLASS in _declared_runas_values(services)
+
+
+# Root, and the classes a Klipper printer maps to the user that runs Klipper: ``klipper``, and
+# ``default``, which it maps to the same user. That user is root on some printers.
+MAYBE_ROOT_RUNAS_CLASSES = frozenset({ROOT_RUNAS_CLASS, "klipper", "default"})
+
+
+def may_run_as_root(services: Sequence[object]) -> bool:
+    """True when at least one service may run as root on some printer: the permission shown before
+    install.
+
+    A listing is read before anyone knows which printer the plugin lands on, so a service of a class
+    a printer may map to root counts."""
+    return any(
+        isinstance(declared, str) and declared in MAYBE_ROOT_RUNAS_CLASSES
+        for declared in _declared_runas_values(services)
+    )
 
 
 def declared_runas_classes(services: Sequence[object]) -> list[str]:

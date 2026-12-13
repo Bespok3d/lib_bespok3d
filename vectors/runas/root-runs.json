@@ -2,7 +2,12 @@
   "cases": [
     {"label": "a plugin with no install section", "manifest": {"name": "theme"}, "root_runs": false},
     {"label": "an install that is not an object", "manifest": {"install": "files"}, "root_runs": false},
-    {"label": "services that all name a user", "manifest": {"install": {"service": [{"name": "agent", "runas": "klipper"}]}}, "root_runs": false},
+    {"label": "services that all name a user that is never root", "manifest": {"install": {"service": [{"name": "agent", "runas": "nobody"}, {"name": "helper", "runas": "web"}]}}, "root_runs": false},
+    {"label": "a service as the Klipper user, who is root on some printers", "manifest": {"install": {"service": [{"name": "agent", "runas": "klipper"}]}}, "root_runs": true},
+    {"label": "a service as the default class, which a Klipper printer maps to its Klipper user", "manifest": {"install": {"service": [{"name": "agent", "runas": "default"}]}}, "root_runs": true},
+    {"label": "a Klipper user service next to one that is never root", "manifest": {"install": {"service": [{"name": "agent", "runas": "nobody"}, {"name": "helper", "runas": "klipper"}]}}, "root_runs": true},
+    {"label": "a runas that is not text is not the Klipper user", "manifest": {"install": {"service": [{"name": "agent", "runas": ["klipper"]}, {"name": "helper", "runas": 1000}]}}, "root_runs": false},
+    {"label": "a class named in capitals is not the Klipper user", "manifest": {"install": {"service": [{"name": "agent", "runas": "Klipper"}]}}, "root_runs": false},
     {"label": "a service with no runas", "manifest": {"install": {"service": [{"name": "agent"}]}}, "root_runs": true},
     {"label": "a service that names root", "manifest": {"install": {"service": [{"name": "agent", "runas": "root"}]}}, "root_runs": true},
     {"label": "a kernel module", "manifest": {"install": {"kmodule": "tun.ko"}}, "root_runs": true},

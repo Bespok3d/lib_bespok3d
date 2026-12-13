@@ -119,8 +119,9 @@ fail either half that drifts. `contract/runas.ts` is runtime code too: the class
 may run as, the rule that a service naming none runs as root, and the flag a printer advertises
 for each class it maps, held to the Python half by the shared cases in `vectors/runas/`.
 `contract/root-runs.ts` widens that to everything root runs from a plugin: a root service, a
-kernel module, the older start and stop commands, a boot script, a link into a system folder (a udev
-rule, a program on root's path, a cron table), a link into a Bespok3d folder root runs or reads,
+service as the Klipper user (`klipper` or `default`, root on some printers), a kernel module, the
+older start and stop commands, a boot script, a link into a system folder (a udev rule, a program on
+root's path, a cron table), a link into a Bespok3d folder root runs or reads,
 and a placed `system-bin` program, `kernel-module` or `web-location` in any variant. A link to a
 folder above a system folder, one that steps up with `..` and one that is not a full path count too.
 It reads the link target as the manifest writes it: a target that opens on `$BESPOK3D` is judged by

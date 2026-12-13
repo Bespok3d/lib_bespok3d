@@ -69,7 +69,8 @@
   A link into a folder named by a plugin setting is root's in the store, since only the printer
   knows where it lands. A web server location block counts, since the web server reads it as root,
   and so does a placed kernel module, since root loads it. A web interface module is not root's: the
-  browser runs it.
+  browser runs it. A service that runs as the Klipper user counts too, since that user is root on
+  some printers and the store cannot tell which printer a plugin lands on.
 - The printer's refusals now live here, for the daemon and the app: the kinds of refusal, and a code
   with the plugin or service names for each sentence the printer says. The app writes the sentence
   in the user's language from the code, and shows the printer's English sentence only for a code it

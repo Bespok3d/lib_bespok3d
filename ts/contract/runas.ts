@@ -40,11 +40,22 @@ export function unknownRunasDeclarations(services: readonly unknown[]): unknown[
   return declaredRunasValues(services).filter((declared) => !isRunasClass(declared))
 }
 
-// True when at least one service asks for the root class: the permission the store shows before
-// install. It reads the manifest only. A printer whose Klipper user is root runs a `klipper` service
-// as root too, and it holds only once `unknownRunasDeclarations` found nothing.
+// True when at least one service asks for the root class. It reads the manifest only, and it holds
+// only once `unknownRunasDeclarations` found nothing. A printer whose Klipper user is root runs a
+// `klipper` service as root too: `mayRunAsRoot` counts that.
 export function declaresRoot(services: readonly unknown[]): boolean {
   return declaredRunasValues(services).includes(ROOT_RUNAS_CLASS)
+}
+
+// Root, and the classes a Klipper printer maps to the user that runs Klipper: `klipper`, and `default`,
+// which it maps to the same user. That user is root on some printers.
+const MAYBE_ROOT_RUNAS_CLASSES = new Set<unknown>([ROOT_RUNAS_CLASS, 'klipper', 'default'])
+
+// True when at least one service may run as root on some printer: the permission the store shows
+// before install. A listing is read before anyone knows which printer the plugin lands on, so a
+// service of a class a printer may map to root counts.
+export function mayRunAsRoot(services: readonly unknown[]): boolean {
+  return declaredRunasValues(services).some((declared) => MAYBE_ROOT_RUNAS_CLASSES.has(declared))
 }
 
 // The classes this plugin's services run as, each once, in the order first declared, with the
