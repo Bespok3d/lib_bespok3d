@@ -67,6 +67,7 @@
   with the plugin or service names for each sentence the printer says. The app writes the sentence
   in the user's language from the code, and shows the printer's English sentence only for a code it
   does not know.
+  A refusal followed by more text, such as the rest of a log, still reads as the refusal.
 
 ## 0.1.7
 

@@ -154,6 +154,34 @@
       "known": true
     },
     {
+      "text": "refusal: {\"code\":\"undeclared_permission\",\"params\":{\"plugin\":\"p\"},\"message\":\"p {needs} a \\\"quoted\\\" name\"} (step 3 of 5)\nmore log lines {here}",
+      "refusal": {
+        "code": "undeclared_permission",
+        "params": {
+          "plugin": "p"
+        },
+        "message": "p {needs} a \"quoted\" name"
+      },
+      "known": true
+    },
+    {
+      "text": "refusal: {\"code\":\"undeclared_permission\",\"params\":{\"plugin\":\"p\"},\"message\":\"p {needs} a \\\"quoted\\\" name\"",
+      "refusal": null
+    },
+    {
+      "text": "refusal: \n {\"code\":\"conflict\",\"params\":{\"plugins\":[\"fluidd\"]},\"message\":\"m\"}",
+      "refusal": {
+        "code": "conflict",
+        "params": {
+          "plugins": [
+            "fluidd"
+          ]
+        },
+        "message": "m"
+      },
+      "known": true
+    },
+    {
       "text": "refusal: {\"code\":\"a_code_from_a_newer_printer\",\"params\":{\"plugin\":\"x\"},\"message\":\"Said in English\"}",
       "refusal": {
         "code": "a_code_from_a_newer_printer",

@@ -119,13 +119,23 @@ function fitsShape(name: RefusalParamName, value: RefusalParam | undefined): boo
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
 }
 
+// The JSON object right after the prefix, up to the brace that closes it, so text after it is left out.
+// A coded refusal nests one object, its parameters, so one nested level is all the pattern reads. A
+// brace inside a string is part of the string. No two parts of the pattern can match the same
+// character, so a long text after the refusal is read once, never retried.
+const JSON_STRING = String.raw`"(?:[^"\\]|\\.)*"`
+const BRACE_FREE_RUN = String.raw`(?:${JSON_STRING}|[^{}"])*`
+const LEADING_REFUSAL_OBJECT = new RegExp(String.raw`^\s*(\{${BRACE_FREE_RUN}(?:\{${BRACE_FREE_RUN}\}${BRACE_FREE_RUN})*\})`)
+
 // The coded refusal in a text, or null when it holds none. The text may carry something in front of it,
-// such as the marker the app puts on a refusal or the wrapper an error gets crossing to the window. The
-// code is not checked against the known ones: the caller shows the message for a code it does not know.
+// such as the marker the app puts on a refusal or the wrapper an error gets crossing to the window, and
+// something after it, such as the rest of a log. The code is not checked against the known ones: the
+// caller shows the message for a code it does not know.
 export function decodedRefusal(text: string): CodedRefusal | null {
   const start = text.indexOf(REFUSAL_PREFIX)
   if (start < 0) return null
-  const parsed = parsedJsonOrNull(text.slice(start + REFUSAL_PREFIX.length))
+  const encoded = LEADING_REFUSAL_OBJECT.exec(text.slice(start + REFUSAL_PREFIX.length))?.[1]
+  const parsed = encoded === undefined ? null : parsedJsonOrNull(encoded)
 
   return isCodedRefusal(parsed) ? parsed : null
 }

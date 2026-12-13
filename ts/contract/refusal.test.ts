@@ -56,6 +56,14 @@ describe('coded refusal', () => {
     expect(refusal !== null && isKnownRefusal(refusal)).toBe(known)
   })
 
+  it('reads a refusal followed by a long log at once', () => {
+    const refusal = { code: 'conflict', params: { plugins: ['fluidd'] }, message: 'm' }
+    const log = '{"line": {"step": 1}}\n'.repeat(100_000)
+
+    expect(decodedRefusal(`${REFUSAL_PREFIX}${JSON.stringify(refusal)} ${log}`)).toEqual(refusal)
+    expect(decodedRefusal(`${REFUSAL_PREFIX}{"code":"conflict" ${log}`)).toBeNull()
+  })
+
   it.each([
     ['an unknown parameter', 'conflict', { plugins: ['x'], plugin: 'x' }],
     ['a missing parameter', 'ui_module_misnamed', { plugin: 'x' }],
