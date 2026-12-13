@@ -14,12 +14,13 @@
 // anywhere, so both count too. A target that opens on `$BESPOK3D` is judged by the Bespok3d folders
 // root runs or reads: its `etc` (boot scripts and web server settings), `bin`, `sbin`, `lib`, Python
 // environments, the daemon's own code in `var/lib/daemon`, the access list in `auth`, the process
-// numbers in `run`, `var/db` and `var/active-watch`, and the folders above them. One that opens on
-// the Klipper or Moonraker config folder is read as the Klipper user. Any other name (a plugin
-// setting, `$PLUGIN_VENV`) or a `$` past the first step is filled in only on the printer, so the
-// store counts it as read by root and the printer judges the filled-in path. The Python half
-// (`bespok3d_contract.root_runs`) holds the same rule, and `vectors/runas/root-runs.json` holds
-// both halves to it.
+// numbers in `run`, the `var/db` and `var/active-watch` folders, every plugin's folder in
+// `usr/local/plugins` (a link there takes the place of a plugin's file, or of its manifest, which
+// names what root starts), and the folders above them. One that opens on the Klipper or Moonraker
+// config folder is read as the Klipper user. Any other name (a plugin setting, `$PLUGIN_VENV`) or
+// a `$` past the first step is filled in only on the printer, so the store counts it as read by
+// root and the printer judges the filled-in path. The Python half (`bespok3d_contract.root_runs`)
+// holds the same rule, and `vectors/runas/root-runs.json` holds both halves to it.
 import { isJsonRecord, type JsonRecord } from './json-record.js'
 import { declaresRoot } from './runas.js'
 
@@ -44,6 +45,7 @@ const LAYOUT_ROOT_FOLDERS = [
   'run',
   'var/db',
   'var/active-watch',
+  'usr/local/plugins',
 ].map((folder) => [LAYOUT_ROOT_NAME, ...folder.split('/')])
 
 function sectionOf(value: unknown): JsonRecord {

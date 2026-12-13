@@ -59,6 +59,8 @@
   link at the Bespok3d `etc` folder, or the Bespok3d folder itself, counts, since it holds the boot
   scripts. A link into any Bespok3d folder root runs or reads counts too: its programs, libraries,
   Python environments, web server settings, access list, process numbers and the daemon's own code.
+  So does a link into any plugin's folder, its own included: it takes the place of a plugin's file,
+  or of its manifest, which names what root starts.
   A link into a folder named by a plugin setting is root's in the store, since only the printer
   knows where it lands. A web server location block counts, since the web server reads it as root,
   and so does a placed kernel module, since root loads it. A web interface module is not root's: the
