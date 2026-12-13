@@ -76,6 +76,11 @@
   SDK version it names, next to the English sentence, so the app can say it in the user's language.
   A missing SDK version, or one that is not a whole number, now reads as unreadable instead of as
   "needs adapter SDK undefined".
+- The value a plugin setting starts at before anyone chose one now lives here, for the app and the
+  daemon: a switch starts off, a dropdown at its first option, anything else empty, unless the
+  plugin gives a default. A decimal is written the same way on both, so 2.0 is "2" on the printer
+  as in the app. Which settings must be given a value lives here too, so a "true" written as text
+  asks for the setting on both, and the install form asks for it before the printer can refuse.
 
 ## 0.1.7
 

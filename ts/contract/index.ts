@@ -11,7 +11,9 @@
 // the shape live here once. `./runas` is runtime code for the same reason: the class names a plugin
 // service may run as, read by the builder and the app, and in Python by the daemon once it moves here.
 // `./refusal` is runtime code for the same reason: the kinds and codes of the printer's refusals,
-// which the daemon writes and the app reads and translates.
+// which the daemon writes and the app reads and translates. `./setting-fill` is runtime code for the
+// same reason: the value a plugin setting starts at and whether it must be given one, which the app
+// shows on the install form and the daemon uses for an install with no form.
 
 export type {
   Endpoint,
@@ -98,3 +100,13 @@ export {
   codedRefusal,
   decodedRefusal,
 } from './refusal.js'
+
+export type { DeclaredSetting, PlainSettingValue } from './setting-fill.js'
+
+export {
+  isPlainSettingValue,
+  settingAsText,
+  untouchedSettingText,
+  startingSettingText,
+  isRequiredSetting,
+} from './setting-fill.js'

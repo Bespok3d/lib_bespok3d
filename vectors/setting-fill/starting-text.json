@@ -1,0 +1,28 @@
+{
+  "cases": [
+    { "label": "a switch with no off value", "setting": { "type": "toggle" }, "untouched": "false", "starting": "false" },
+    { "label": "a switch with its own off value", "setting": { "type": "toggle", "offValue": "off" }, "untouched": "off", "starting": "off" },
+    { "label": "a switch whose off value is a number", "setting": { "type": "toggle", "offValue": 0 }, "untouched": "0", "starting": "0" },
+    { "label": "a switch whose off value is a switch state", "setting": { "type": "toggle", "offValue": false }, "untouched": "false", "starting": "false" },
+    { "label": "a switch whose off value is an object", "setting": { "type": "toggle", "offValue": { "value": "off" } }, "untouched": "false", "starting": "false" },
+    { "label": "a switch whose off value is null", "setting": { "type": "toggle", "offValue": null }, "untouched": "false", "starting": "false" },
+    { "label": "a switch on by default", "setting": { "type": "toggle", "default": true }, "untouched": "false", "starting": "true" },
+    { "label": "a switch whose default is a list", "setting": { "type": "toggle", "default": [] }, "untouched": "false", "starting": "false" },
+    { "label": "a dropdown", "setting": { "type": "select", "options": ["fast", "slow"] }, "untouched": "fast", "starting": "fast" },
+    { "label": "a dropdown with a default", "setting": { "type": "select", "options": ["fast", "slow"], "default": "slow" }, "untouched": "fast", "starting": "slow" },
+    { "label": "a dropdown with a null default", "setting": { "type": "select", "options": ["fast", "slow"], "default": null }, "untouched": "fast", "starting": "fast" },
+    { "label": "a dropdown of decimals", "setting": { "type": "select", "options": [1.0, 2.5] }, "untouched": "1", "starting": "1" },
+    { "label": "a dropdown with no options", "setting": { "type": "select", "options": [] }, "untouched": "", "starting": "" },
+    { "label": "a dropdown with options not in a list", "setting": { "type": "select", "options": "fast" }, "untouched": "", "starting": "" },
+    { "label": "a dropdown whose first option is an object", "setting": { "type": "select", "options": [{ "value": "fast" }] }, "untouched": "", "starting": "" },
+    { "label": "a dropdown with no options at all", "setting": { "type": "select" }, "untouched": "", "starting": "" },
+    { "label": "text with no default", "setting": { "type": "text" }, "untouched": "", "starting": "" },
+    { "label": "text with a default", "setting": { "type": "text", "default": "box.local" }, "untouched": "", "starting": "box.local" },
+    { "label": "text with a null default", "setting": { "type": "text", "default": null }, "untouched": "", "starting": "" },
+    { "label": "text whose default is an object", "setting": { "type": "text", "default": { "host": "box.local" } }, "untouched": "", "starting": "" },
+    { "label": "a number with a decimal default", "setting": { "type": "number", "default": 2.5 }, "untouched": "", "starting": "2.5" },
+    { "label": "a number whose default has nothing after the point", "setting": { "type": "number", "default": 3.0 }, "untouched": "", "starting": "3" },
+    { "label": "a setting with no type", "setting": { "default": "box.local" }, "untouched": "", "starting": "box.local" },
+    { "label": "a setting whose type is not text", "setting": { "type": 5 }, "untouched": "", "starting": "" }
+  ]
+}

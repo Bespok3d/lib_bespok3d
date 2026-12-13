@@ -1,0 +1,30 @@
+{
+  "cases": [
+    { "label": "a switch on", "value": true, "text": "true" },
+    { "label": "a switch off", "value": false, "text": "false" },
+    { "label": "no value", "value": null, "text": "" },
+    { "label": "text", "value": "box.local", "text": "box.local" },
+    { "label": "empty text", "value": "", "text": "" },
+    { "label": "a whole number", "value": 5, "text": "5" },
+    { "label": "a negative whole number", "value": -3, "text": "-3" },
+    { "label": "zero", "value": 0, "text": "0" },
+    { "label": "the largest exact whole number", "value": 9007199254740991, "text": "9007199254740991" },
+    { "label": "a whole number past exact precision", "value": 12345678901234567891, "text": "12345678901234567000" },
+    { "label": "a whole number too long to write in full", "value": 1000000000000000000000, "text": "1e+21" },
+    { "label": "a decimal with nothing after the point", "value": 2.0, "text": "2" },
+    { "label": "a half", "value": 0.5, "text": "0.5" },
+    { "label": "a negative decimal", "value": -1.25, "text": "-1.25" },
+    { "label": "a decimal whose shortest digits are long", "value": 0.30000000000000004, "text": "0.30000000000000004" },
+    { "label": "a decimal with a whole part", "value": 123456.789, "text": "123456.789" },
+    { "label": "negative zero", "value": -0.0, "text": "0" },
+    { "label": "the longest decimal written in full", "value": 1e20, "text": "100000000000000000000" },
+    { "label": "a decimal too long to write in full", "value": 1e21, "text": "1e+21" },
+    { "label": "a long decimal with digits", "value": 1.2345e25, "text": "1.2345e+25" },
+    { "label": "the smallest decimal written in full", "value": 1e-6, "text": "0.000001" },
+    { "label": "a small decimal written in full", "value": 0.000123, "text": "0.000123" },
+    { "label": "a decimal too small to write in full", "value": 1e-7, "text": "1e-7" },
+    { "label": "a small decimal with digits", "value": 1.5e-7, "text": "1.5e-7" },
+    { "label": "the largest decimal", "value": 1.7976931348623157e308, "text": "1.7976931348623157e+308" },
+    { "label": "the smallest decimal", "value": 5e-324, "text": "5e-324" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "cases": [
+    { "label": "no mark", "setting": {}, "required": false },
+    { "label": "true", "setting": { "required": true }, "required": true },
+    { "label": "true written as text", "setting": { "required": "true" }, "required": true },
+    { "label": "false written as text", "setting": { "required": "false" }, "required": true },
+    { "label": "one", "setting": { "required": 1 }, "required": true },
+    { "label": "a negative number", "setting": { "required": -1 }, "required": true },
+    { "label": "a half", "setting": { "required": 0.5 }, "required": true },
+    { "label": "an empty list", "setting": { "required": [] }, "required": true },
+    { "label": "an empty object", "setting": { "required": {} }, "required": true },
+    { "label": "false", "setting": { "required": false }, "required": false },
+    { "label": "null", "setting": { "required": null }, "required": false },
+    { "label": "zero", "setting": { "required": 0 }, "required": false },
+    { "label": "zero as a decimal", "setting": { "required": 0.0 }, "required": false },
+    { "label": "empty text", "setting": { "required": "" }, "required": false }
+  ]
+}

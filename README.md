@@ -30,6 +30,7 @@ lib_bespok3d/
       runas.ts            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps (runtime)
       root-runs.ts        whether root runs anything a plugin ships: a service, a kernel module, a boot script, a file in a system folder (runtime)
       refusal.ts          the printer's refusals: their kinds, and the codes with parameters the app translates (runtime)
+      setting-fill.ts     the text a plugin setting starts at before anyone chose a value, and whether it must be given one (runtime)
       json-record.ts      the guard for a JSON object read from the outside (runtime)
       contract.test.ts    compile-time shape pins + a runnable vitest
     adapter-sdk/          @bespok3d/contract/adapter-sdk: what an adapter client sees from its sandbox
@@ -54,6 +55,8 @@ lib_bespok3d/
       runas.py            the classes a plugin service may run as, whether a plugin asks for root, and which classes a printer maps
       root_runs.py        whether root runs anything a plugin ships: a service, a kernel module, a boot script, a file in a system folder
       refusal.py          the printer's refusals: their kinds, and the coded refusals the daemon writes
+      setting_fill.py     the text a plugin setting starts at before anyone chose a value, and whether it must be given one
+      setting_text.py     a plugin setting's value written as text, as the app writes it
       json_record.py      the entries of a JSON list that are objects
     bespok3d_patch/       the patch engine the daemon applies plugin patches with
       engine.py           matcher and applier with confidence scores (port of the app's TS engine)
@@ -78,12 +81,14 @@ lib_bespok3d/
       test_runas.py       the runas classes and rules against their shared cases
       test_root_runs.py   the root-run rule against its shared cases
       test_refusal.py     the refusal kinds and coded refusals against their shared cases
+      test_setting_fill.py the setting fill rule against its shared cases
   scripts/                this repo's gate, and the plugin repos laid out at their pins for the parity proof
   pinned-sources.json     the plugin repos holding patches, at the commits the parity proof checks
   vectors/patch/          shared patch cases, read by the Python tests
   vectors/missing-setting/ the missing-setting reasons both halves write and read, byte for byte
   vectors/runas/          the runas classes, the class when none is named, plugins that do or do not ask for root, printer flags, and what root runs
   vectors/refusal/        the refusal kinds and codes, and the coded refusals both halves write and read, byte for byte
+  vectors/setting-fill/   the text a setting is written as and starts at, and which settings must be given a value
   vectors/patch-strict/   cases whose expected text GNU patch 2.8 wrote, for apply_strict
 ```
 
@@ -125,6 +130,11 @@ same reason: the daemon writes a refusal as a code with its parameters plus the 
 and the app writes the sentence in the user's language from the code, showing the English one only
 for a code or parameters it does not know. The shared cases in `vectors/refusal/` hold both halves
 to the same bytes.
+`contract/setting-fill.ts` is runtime code for the same reason: the text a plugin setting starts at
+before anyone chose a value (a switch off, a dropdown at its first option, anything else empty, a
+declared default over all of them) and whether the manifest asks for a value. The app shows it on
+the install form and the daemon uses it for an install with no form, so the shared cases in
+`vectors/setting-fill/` hold both halves to the same text.
 
 `adapter-sdk/` is runtime code, imported as `@bespok3d/contract/adapter-sdk`. The app's main process
 uses its message guards and version check to host an adapter sandbox, and an adapter client bundle
@@ -141,8 +151,8 @@ models still produce that same sample.
 The TypeScript wire types here are the app side. The daemon's FastAPI Pydantic models
 (`daemon/api/schemas/*.py`) remain the Python wire source; a golden-fixture round-trip test keeps the
 two halves from drifting (see `python/bespok3d_contract/__init__.py` for the loop). The Python package
-carries four declarations so far, the missing-setting refusal, the runas classes, the root-run rule
-and the printer's refusals, each held to
+carries five declarations so far, the missing-setting refusal, the runas classes, the root-run rule,
+the printer's refusals and the setting fill rule, each held to
 the TypeScript half by shared cases; the plan is to generate it and the TypeScript side from one shared source.
 
 ## Naming reconciliation (not yet done)
