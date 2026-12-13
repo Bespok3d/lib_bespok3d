@@ -40,7 +40,7 @@ lib_bespok3d/
       messages.ts         the messages over the one sandbox port, and their guards (runtime)
       context.ts          the step context fields allowed into the sandbox (runtime)
       runner.ts           serveAdapter: the client side of the port (runtime)
-      metadata.ts         the manifest's adapter description, read and checked (runtime)
+      metadata.ts         the manifest's adapter description, read and checked, with the SSH host key check an adapter may ask for (runtime)
       manifest.ts         the rules an adapter manifest must meet before the app runs it; each refusal carries a code and its params (runtime)
       discovery.ts        the manifest's discovery rules: which adapter a found device matches, and whether it is surely a printer (runtime)
       comparable-text.ts  text as discovery compares it: compatibility form, full case folding, no .local on a host or a service (runtime)

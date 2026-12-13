@@ -29,7 +29,21 @@ describe('adapterMetadataOf', () => {
     expect(adapterMetadataOf(adapterDescriptionKey())?.icon).toBeUndefined()
   })
 
+  it('reads the SSH host key check the package names', () => {
+    expect(adapterMetadataOf({ ...adapterDescriptionKey(), ssh_host_key_check: 'pin-at-enrollment' })?.sshHostKeyCheck).toBe('pin-at-enrollment')
+  })
+
+  it('names no SSH host key check when the package names none', () => {
+    const metadata = adapterMetadataOf(adapterDescriptionKey())
+
+    expect(metadata).not.toBeNull()
+    expect(metadata?.sshHostKeyCheck).toBeUndefined()
+  })
+
   it.each([
+    ['an SSH host key check this app does not know', { ssh_host_key_check: 'pin-forever' }],
+    ['an SSH host key check that is not text', { ssh_host_key_check: true }],
+    ['an empty SSH host key check', { ssh_host_key_check: null }],
     ['a missing restart time', { restart_seconds: undefined }],
     ['a restart time that is not a number', { restart_seconds: '42' }],
     ['a malformed env var', { env_vars: [{ name: 'X' }] }],
